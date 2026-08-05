@@ -11,15 +11,15 @@ describe('useSimulation', () => {
     await waitFor(() => expect(result.current.error).toBeNull());
     await waitFor(() => expect(result.current.result).toBeDefined());
     expect(result.current.result!.ages).toEqual(
-      Array.from({ length: 66 }, (_, i) => 30 + i),
+      Array.from({ length: 36 }, (_, i) => 25 + i),
     );
-    expect(result.current.result!.bands).toHaveLength(66);
+    expect(result.current.result!.bands).toHaveLength(36);
     expect(result.current.result!.summary.medianAtEnd).toBeGreaterThan(0);
   });
 
   it('errors for an invalid horizon', async () => {
     const { result } = renderHook((p) => useSimulation(p), {
-      initialProps: { ...DEFAULT_PARAMS, endAge: 30 },
+      initialProps: { ...DEFAULT_PARAMS, endAge: 20 },
     });
     await waitFor(() => expect(result.current.error).toBe('Set your forecast horizon'));
     expect(result.current.result).toBeUndefined();

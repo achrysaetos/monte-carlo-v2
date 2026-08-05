@@ -18,7 +18,7 @@ describe('App', () => {
   it('renders the shell and headline summary', async () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Wealth forecast' })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByText('Median at 95')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Median at 60')).toBeInTheDocument());
     expect(screen.getByText('Even the worst 5% end with')).toBeInTheDocument();
     expect(screen.getByText('Chance of running out')).toBeInTheDocument();
   });
@@ -53,11 +53,35 @@ describe('App', () => {
     await waitFor(() => expect(seed()).not.toBe(before));
   });
 
+  it('resets plan and market params but keeps the seed', async () => {
+    render(<App />);
+    fireEvent.change(await screen.findByLabelText('Volatility slider'), {
+      target: { value: '20' },
+    });
+    await waitFor(() => expect(new URLSearchParams(window.location.search).get('vol')).toBe('20'));
+    fireEvent.click(screen.getByRole('button', { name: '↻ Re-run' }));
+    const seedAfterRerun = new URLSearchParams(window.location.search).get('seed');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+
+    await waitFor(() => {
+      const q = new URLSearchParams(window.location.search);
+      expect(q.get('age')).toBe('25');
+      expect(q.get('horizon')).toBe('60');
+      expect(q.get('bal')).toBe('200000');
+      expect(q.get('save')).toBe('0');
+      expect(q.get('spend')).toBe('0');
+      expect(q.get('vol')).toBe('15');
+      expect(q.get('ret')).toBe('7');
+      expect(q.get('seed')).toBe(seedAfterRerun);
+    });
+  });
+
   it('shows the horizon error when endAge <= currentAge', async () => {
     render(<App />);
     fireEvent.click(await screen.findByLabelText('Edit Forecast to'));
     const input = screen.getByLabelText('Forecast to value');
-    fireEvent.change(input, { target: { value: '30' } });
+    fireEvent.change(input, { target: { value: '20' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(await screen.findByText('Set your forecast horizon')).toBeInTheDocument();
   });

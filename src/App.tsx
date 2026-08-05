@@ -4,10 +4,11 @@ import FanChart from './components/FanChart';
 import Header from './components/Header';
 import SummaryCards from './components/SummaryCards';
 import { useSimulation } from './hooks/useSimulation';
+import { MARKET_FIELDS, PLAN_FIELDS } from './lib/fields';
 import { buildInflationFactors } from './lib/simulate';
 import { cn } from './lib/cn';
 import { parseParams, serializeParams } from './lib/url';
-import type { Params } from './lib/types';
+import { DEFAULT_PARAMS, type Params } from './lib/types';
 
 export default function App() {
   const [params, setParams] = useState<Params>(() => parseParams(window.location.search));
@@ -24,6 +25,13 @@ export default function App() {
 
   const rerun = useCallback(() => {
     patch({ seed: Math.floor(Math.random() * 2 ** 31) });
+  }, [patch]);
+
+  const resetPlan = useCallback(() => {
+    const defaults = Object.fromEntries(
+      [...PLAN_FIELDS, ...MARKET_FIELDS].map((f) => [f.key, DEFAULT_PARAMS[f.key]]),
+    ) as Partial<Params>;
+    patch(defaults);
   }, [patch]);
 
   const invalid = params.endAge <= params.currentAge;
@@ -76,6 +84,13 @@ export default function App() {
           <p className="mt-6 text-[11px] text-faint">
             {params.simCount.toLocaleString()} simulated futures · seed {params.seed}
           </p>
+          <button
+            type="button"
+            onClick={resetPlan}
+            className="mt-3 w-full rounded-lg border border-hairline px-3 py-1.5 text-[12px] font-medium text-muted hover:border-ink/20 hover:text-ink"
+          >
+            Reset
+          </button>
         </aside>
         <main className="min-w-0 flex-1 overflow-y-auto p-6">
           {invalid || error || !result ? (

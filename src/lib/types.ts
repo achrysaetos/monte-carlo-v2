@@ -38,14 +38,14 @@ export interface SimulationResult {
 }
 
 export const DEFAULT_PARAMS: Params = {
-  currentAge: 30,
-  endAge: 95,
-  initialBalance: 250000,
-  annualSaving: 48000,
-  annualSpending: 36000,
+  currentAge: 25,
+  endAge: 60,
+  initialBalance: 200000,
+  annualSaving: 0,
+  annualSpending: 0,
   expectedReturn: 7,
   volatility: 15,
-  inflation: 3,
+  inflation: 2.5,
   simCount: 10000,
   seed: 42,
   display: 'real',

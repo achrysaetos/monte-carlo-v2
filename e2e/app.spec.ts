@@ -4,7 +4,7 @@ test('loads, adjusts a slider, toggles nominal, and re-runs', async ({ page }) =
   await page.goto('/');
 
   await expect(page.getByRole('heading', { name: 'Wealth forecast' })).toBeVisible();
-  await expect(page.getByText('Median at 95')).toBeVisible();
+  await expect(page.getByText('Median at 60')).toBeVisible();
   const chart = page.getByLabel('Net worth fan chart');
   await expect(chart).toBeVisible();
   expect((await chart.boundingBox())?.width ?? 0).toBeGreaterThan(250);
