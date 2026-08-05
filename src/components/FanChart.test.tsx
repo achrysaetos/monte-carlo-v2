@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import FanChart from './FanChart';
 
 const { mockSetOption } = vi.hoisted(() => ({ mockSetOption: vi.fn() }));
@@ -34,6 +34,9 @@ describe('FanChart', () => {
 
   it('passes an option to echarts on mount', async () => {
     render(<FanChart result={result} inflationFactors={[1, 1.1]} display="real" showPaths />);
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
     await waitFor(() => expect(mockSetOption).toHaveBeenCalledOnce());
   });
 
