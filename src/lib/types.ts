@@ -50,6 +50,6 @@ export const DEFAULT_PARAMS: Params = {
   inflation: 2.5,
   simCount: 10000,
   seed: 42,
-  display: 'real',
+  display: 'nominal',
   showPaths: true,
 };

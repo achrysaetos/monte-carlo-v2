@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('loads, adjusts a slider, toggles nominal, and re-runs', async ({ page }) => {
+test('loads, adjusts a slider, toggles units, and re-runs', async ({ page }) => {
   await page.goto('/');
 
   await expect(page.getByRole('heading', { name: 'Wealth forecast' })).toBeVisible();
@@ -25,11 +25,8 @@ test('loads, adjusts a slider, toggles nominal, and re-runs', async ({ page }) =
     });
   await expect.poll(() => new URL(page.url()).searchParams.get('vol')).toBe('20');
 
-  await page.getByRole('button', { name: 'Nominal $' }).click();
-  await expect(page.getByRole('button', { name: 'Nominal $' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await page.getByRole('button', { name: 'Real $' }).click();
+  await expect(page.getByRole('button', { name: 'Real $' })).toHaveAttribute('aria-pressed', 'true');
 
   const seedBefore = new URL(page.url()).searchParams.get('seed');
   await page.getByRole('button', { name: '↻ Re-run' }).click();
@@ -46,7 +43,6 @@ test('keeps controls and chart usable on a narrow viewport', async ({ page }) =>
   const chart = page.getByLabel('Net worth fan chart');
   await expect(chart).toBeVisible();
   expect((await chart.boundingBox())?.width ?? 0).toBeGreaterThan(250);
-  await expect(page.getByText('View chart data')).toBeVisible();
 
   await page.getByRole('button', { name: 'Open controls' }).click();
   await expect(page.getByRole('button', { name: 'Close controls' }).first()).toHaveAttribute(

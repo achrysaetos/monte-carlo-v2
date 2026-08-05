@@ -31,7 +31,7 @@ describe('url codec', () => {
     );
     expect(p.currentAge).toBe(DEFAULT_PARAMS.currentAge);
     expect(p.initialBalance).toBe(DEFAULT_PARAMS.initialBalance);
-    expect(p.display).toBe('real');
+    expect(p.display).toBe('nominal');
     expect(p.showPaths).toBe(true);
     expect(p.endAge).toBe(88);
   });

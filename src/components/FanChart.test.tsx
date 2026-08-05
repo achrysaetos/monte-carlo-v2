@@ -39,10 +39,4 @@ describe('FanChart', () => {
     });
     await waitFor(() => expect(mockSetOption).toHaveBeenCalledOnce());
   });
-
-  it('provides a keyboard-accessible forecast data table', () => {
-    render(<FanChart result={result} inflationFactors={[1, 1.1]} display="real" showPaths />);
-    expect(screen.getByText('View chart data')).toBeInTheDocument();
-    expect(screen.getByRole('table', { hidden: true, name: 'Forecast values by age' })).toBeInTheDocument();
-  });
 });

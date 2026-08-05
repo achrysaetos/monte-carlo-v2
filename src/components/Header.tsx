@@ -11,6 +11,11 @@ export interface HeaderProps {
   onToggleSidebar: () => void;
 }
 
+const UNIT_LABEL: Record<Unit, string> = {
+  real: "Real $ — today's dollars, adjusted for inflation",
+  nominal: 'Nominal $ — future dollars, not adjusted for inflation',
+};
+
 export default function Header({
   display,
   currentAge,
@@ -45,6 +50,8 @@ export default function Header({
               type="button"
               onClick={() => onDisplayChange(unit)}
               aria-pressed={display === unit}
+              aria-label={UNIT_LABEL[unit]}
+              title={UNIT_LABEL[unit]}
               className={cn(
                 'rounded-md px-2.5 py-1 font-medium',
                 display === unit
