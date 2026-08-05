@@ -22,5 +22,8 @@ const PLAN_KEYS = PLAN_FIELDS.map((f) => f.key) as (keyof PlanValues)[];
 
 export function matchScenario(plan: Params): Scenario {
   const matched = SCENARIOS.find((s) => PLAN_KEYS.every((k) => s.values[k] === plan[k]));
+  // SCENARIOS[0] doubles as the "no match" sentinel: it must stay equal to
+  // DEFAULT_PARAMS so a default plan falls back to the default scenario.
+  // Pinned by the SCENARIOS[0]-vs-DEFAULT_PARAMS test in scenarios.test.ts.
   return matched ?? SCENARIOS[0];
 }

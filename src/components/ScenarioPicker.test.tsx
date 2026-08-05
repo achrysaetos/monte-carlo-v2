@@ -5,7 +5,7 @@ import { SCENARIOS } from '../lib/scenarios';
 
 describe('ScenarioPicker', () => {
   it('renders a select with every scenario option', () => {
-    render(<ScenarioPicker value="leave-it" onSelect={() => {}} />);
+    render(<ScenarioPicker value={SCENARIOS[0].id} onSelect={() => {}} />);
     expect(screen.getByLabelText('Scenario')).toBeInTheDocument();
     for (const s of SCENARIOS) {
       expect(screen.getByRole('option', { name: s.name })).toBeInTheDocument();
@@ -14,8 +14,8 @@ describe('ScenarioPicker', () => {
 
   it('emits the selected id', () => {
     const onSelect = vi.fn();
-    render(<ScenarioPicker value="leave-it" onSelect={onSelect} />);
-    fireEvent.change(screen.getByLabelText('Scenario'), { target: { value: 'big-saver' } });
-    expect(onSelect).toHaveBeenCalledWith('big-saver');
+    render(<ScenarioPicker value={SCENARIOS[0].id} onSelect={onSelect} />);
+    fireEvent.change(screen.getByLabelText('Scenario'), { target: { value: SCENARIOS.at(-1)!.id } });
+    expect(onSelect).toHaveBeenCalledWith(SCENARIOS.at(-1)!.id);
   });
 });

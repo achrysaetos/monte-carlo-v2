@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PARAMS, type Params } from './types';
-import { matchScenario, SCENARIOS } from './scenarios';
+import { matchScenario, SCENARIOS, type PlanValues } from './scenarios';
 import { PLAN_FIELDS, type FieldDef } from './fields';
 
 const bounds = Object.fromEntries(
@@ -23,11 +23,24 @@ describe('SCENARIOS', () => {
       expect(s.values.endAge).toBeGreaterThan(s.values.currentAge);
     }
   });
+
+  it('pins the first scenario to the default plan values', () => {
+    for (const key of Object.keys(SCENARIOS[0].values) as (keyof PlanValues)[]) {
+      expect(SCENARIOS[0].values[key]).toBe(DEFAULT_PARAMS[key]);
+    }
+  });
 });
 
 describe('matchScenario', () => {
   it('matches a params object to the scenario with identical plan values', () => {
-    const params: Params = { ...DEFAULT_PARAMS, ...SCENARIOS[1].values };
+    const params: Params = {
+      ...DEFAULT_PARAMS,
+      currentAge: 30,
+      endAge: 60,
+      initialBalance: 1_000_000,
+      annualSaving: 0,
+      annualSpending: 40_000,
+    };
     expect(matchScenario(params).id).toBe('early-retire');
   });
 
