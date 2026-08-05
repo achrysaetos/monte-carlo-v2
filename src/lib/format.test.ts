@@ -7,6 +7,10 @@ describe('formatMoney', () => {
     expect(formatMoney(250_000)).toBe('$250K');
     expect(formatMoney(48_000)).toBe('$48K');
   });
+
+  it('strips a trailing .0 with no suffix', () => {
+    expect(formatMoney(0)).toBe('$0');
+  });
 });
 
 describe('formatPercent', () => {

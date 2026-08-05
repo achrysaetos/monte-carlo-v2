@@ -6,7 +6,7 @@ const compact = new Intl.NumberFormat('en-US', {
 });
 
 export function formatMoney(n: number): string {
-  return compact.format(n).replace(/\.0(?=[KMBT]+$)/, '');
+  return compact.format(n).replace(/\.0(?![0-9])/, '');
 }
 
 export function formatPercent(n: number): string {
