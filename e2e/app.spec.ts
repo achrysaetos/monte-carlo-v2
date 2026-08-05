@@ -28,6 +28,11 @@ test('loads, adjusts a slider, toggles units, and re-runs', async ({ page }) => 
   await page.getByRole('button', { name: 'Real $' }).click();
   await expect(page.getByRole('button', { name: 'Real $' })).toHaveAttribute('aria-pressed', 'true');
 
+  await page.getByLabel('Scenario').selectOption('early-retire');
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get('bal'))
+    .toBe('1000000');
+
   const seedBefore = new URL(page.url()).searchParams.get('seed');
   await page.getByRole('button', { name: '↻ Re-run' }).click();
   await expect
