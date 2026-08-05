@@ -85,4 +85,29 @@ describe('App', () => {
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(await screen.findByText('Set your forecast horizon')).toBeInTheDocument();
   });
+
+  it('applies a scenario to the plan fields', async () => {
+    render(<App />);
+    fireEvent.change(await screen.findByLabelText('Scenario'), { target: { value: 'early-retire' } });
+    await waitFor(() => {
+      const q = new URLSearchParams(window.location.search);
+      expect(q.get('age')).toBe('30');
+      expect(q.get('horizon')).toBe('60');
+      expect(q.get('bal')).toBe('1000000');
+      expect(q.get('spend')).toBe('40000');
+    });
+  });
+
+  it('highlights the matching scenario on load from a URL', () => {
+    window.history.replaceState(null, '', '/?age=30&horizon=60&bal=1000000&spend=40000');
+    render(<App />);
+    expect(screen.getByLabelText('Scenario')).toHaveValue('early-retire');
+  });
+
+  it('Reset returns the scenario picker to the default scenario', async () => {
+    render(<App />);
+    fireEvent.change(await screen.findByLabelText('Scenario'), { target: { value: 'early-retire' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    await waitFor(() => expect(screen.getByLabelText('Scenario')).toHaveValue('leave-it'));
+  });
 });

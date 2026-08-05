@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import ControlPanel from './components/ControlPanel';
 import FanChart from './components/FanChart';
 import Header from './components/Header';
+import ScenarioPicker from './components/ScenarioPicker';
 import SummaryCards from './components/SummaryCards';
 import { useSimulation } from './hooks/useSimulation';
 import { MARKET_FIELDS, PLAN_FIELDS } from './lib/fields';
@@ -9,9 +10,12 @@ import { buildInflationFactors } from './lib/simulate';
 import { cn } from './lib/cn';
 import { parseParams, serializeParams } from './lib/url';
 import { DEFAULT_PARAMS, type Params } from './lib/types';
+import { matchScenario, SCENARIOS } from './lib/scenarios';
 
 export default function App() {
-  const [params, setParams] = useState<Params>(() => parseParams(window.location.search));
+  const [initialParams] = useState(() => parseParams(window.location.search));
+  const [params, setParams] = useState<Params>(initialParams);
+  const [scenarioId, setScenarioId] = useState(() => matchScenario(initialParams).id);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { result, error, pending } = useSimulation(params);
 
@@ -23,6 +27,16 @@ export default function App() {
 
   const patch = useCallback((p: Partial<Params>) => setParams((prev) => ({ ...prev, ...p })), []);
 
+  const applyScenario = useCallback(
+    (id: string) => {
+      const scenario = SCENARIOS.find((s) => s.id === id);
+      if (!scenario) return;
+      setScenarioId(id);
+      patch(scenario.values);
+    },
+    [patch],
+  );
+
   const rerun = useCallback(() => {
     patch({ seed: Math.floor(Math.random() * 2 ** 31) });
   }, [patch]);
@@ -32,6 +46,7 @@ export default function App() {
       [...PLAN_FIELDS, ...MARKET_FIELDS].map((f) => [f.key, DEFAULT_PARAMS[f.key]]),
     ) as Partial<Params>;
     patch(defaults);
+    setScenarioId(SCENARIOS[0].id);
   }, [patch]);
 
   const invalid = params.endAge <= params.currentAge;
@@ -80,6 +95,7 @@ export default function App() {
               ×
             </button>
           </div>
+          <ScenarioPicker value={scenarioId} onSelect={applyScenario} />
           <ControlPanel params={params} onChange={patch} />
           <p className="mt-6 text-[11px] text-faint">
             {params.simCount.toLocaleString()} simulated futures · seed {params.seed}
