@@ -44,7 +44,7 @@ export default function Header({
       </span>
       <div className="ml-auto flex items-center gap-2">
         <div className="flex gap-0.5 rounded-lg bg-[#f4f4f5] p-[2.5px] text-[12px] text-muted">
-          {(['real', 'nominal'] as const).map((unit) => (
+          {(['nominal', 'real'] as const).map((unit) => (
             <button
               key={unit}
               type="button"

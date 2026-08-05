@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { cn } from '../lib/cn';
 import { normalizeFieldValue, type FieldDef } from '../lib/fields';
 import { formatMoney, formatPercent } from '../lib/format';
 
@@ -61,10 +60,7 @@ export default function ParamRow({ def, value, onChange }: ParamRowProps) {
             type="button"
             onClick={start}
             aria-label={`Edit ${def.label}`}
-            className={cn(
-              'tnum text-[12.5px] font-semibold text-ink hover:text-accent',
-              def.key === 'annualSaving' && 'text-save',
-            )}
+            className="tnum text-[12.5px] font-semibold text-ink hover:text-accent"
           >
             {formatValue(def, value)}
           </button>
