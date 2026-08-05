@@ -1,0 +1,37 @@
+import type { Params } from './types';
+
+export interface FieldDef {
+  key: keyof Params;
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  kind: 'money' | 'pct' | 'count' | 'age';
+}
+
+export const PLAN_FIELDS: FieldDef[] = [
+  { key: 'currentAge', label: 'Your age', min: 1, max: 120, step: 1, kind: 'age' },
+  { key: 'endAge', label: 'Forecast to', min: 2, max: 120, step: 1, kind: 'age' },
+  { key: 'initialBalance', label: 'Start with', min: 0, max: 10_000_000, step: 1000, kind: 'money' },
+  { key: 'annualSaving', label: 'Save each year', min: 0, max: 1_000_000, step: 1000, kind: 'money' },
+  { key: 'annualSpending', label: 'Spend each year', min: 0, max: 1_000_000, step: 1000, kind: 'money' },
+];
+
+export const MARKET_FIELDS: FieldDef[] = [
+  { key: 'expectedReturn', label: 'Expected return', min: -10, max: 20, step: 0.5, kind: 'pct' },
+  { key: 'volatility', label: 'Volatility', min: 0, max: 50, step: 0.5, kind: 'pct' },
+  { key: 'inflation', label: 'Inflation', min: 0, max: 15, step: 0.5, kind: 'pct' },
+];
+
+export const SIM_FIELD: FieldDef = {
+  key: 'simCount',
+  label: 'Simulations',
+  min: 500,
+  max: 50_000,
+  step: 500,
+  kind: 'count',
+};
+
+export function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
