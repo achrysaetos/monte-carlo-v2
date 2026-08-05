@@ -53,7 +53,7 @@ All preset values fall within existing `FieldDef` bounds (verified by tests).
 - Rendered in `App.tsx`'s sidebar above `<ControlPanel/>`.
 - `App` holds `scenarioId` in local state (never in `params`/URL), initialized with `matchScenario(initialParams).id`.
 - Selecting a scenario: `patch(scenario.values)` + `setScenarioId(id)`.
-- Existing Reset button additionally sets `scenarioId` to `'leave-it'` (Reset resets plan + market to defaults, which equals the first scenario).
+- Reset restores the currently selected scenario's plan values, the default market values, and the default `simCount` — without changing the picker (Reset = "back to this scenario's baseline", not "back to scenario 1").
 
 ## What does not change
 
@@ -62,5 +62,5 @@ Engine (`simulate`), percentiles, URL codec, `useSimulation`, `ParamRow`, `EChar
 ## Testing
 
 - `src/lib/scenarios.test.ts`: unique ids, non-empty names, every scenario value within its field's bounds, `endAge > currentAge`.
-- `src/App.test.tsx`: selecting "Early retire" drives the URL to the resolved values (`horizon=60&bal=1000000&spend=40000`); Reset returns the picker to "Leave it alone".
+- `src/App.test.tsx`: selecting "Early retire" drives the URL to the resolved values (`horizon=60&bal=1000000&spend=40000`); Reset restores the selected scenario's values and default market/simCount while keeping the picker.
 - e2e (`e2e/app.spec.ts`): extend the smoke test with a scenario selection step asserting the URL updates.

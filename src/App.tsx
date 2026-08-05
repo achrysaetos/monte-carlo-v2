@@ -5,7 +5,7 @@ import Header from './components/Header';
 import ScenarioPicker from './components/ScenarioPicker';
 import SummaryCards from './components/SummaryCards';
 import { useSimulation } from './hooks/useSimulation';
-import { MARKET_FIELDS, PLAN_FIELDS } from './lib/fields';
+import { MARKET_FIELDS } from './lib/fields';
 import { buildInflationFactors } from './lib/simulate';
 import { cn } from './lib/cn';
 import { parseParams, serializeParams } from './lib/url';
@@ -42,12 +42,16 @@ export default function App() {
   }, [patch]);
 
   const resetPlan = useCallback(() => {
-    const defaults = Object.fromEntries(
-      [...PLAN_FIELDS, ...MARKET_FIELDS].map((f) => [f.key, DEFAULT_PARAMS[f.key]]),
-    ) as Partial<Params>;
+    const scenario = SCENARIOS.find((s) => s.id === scenarioId) ?? SCENARIOS[0];
+    const defaults = {
+      ...scenario.values,
+      ...(Object.fromEntries(
+        MARKET_FIELDS.map((f) => [f.key, DEFAULT_PARAMS[f.key]]),
+      ) as Partial<Params>),
+      simCount: DEFAULT_PARAMS.simCount,
+    };
     patch(defaults);
-    setScenarioId(SCENARIOS[0].id);
-  }, [patch]);
+  }, [patch, scenarioId]);
 
   const invalid = params.endAge <= params.currentAge;
   const inflationFactors = useMemo(

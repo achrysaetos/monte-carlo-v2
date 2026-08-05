@@ -104,10 +104,23 @@ describe('App', () => {
     expect(screen.getByLabelText('Scenario')).toHaveValue('early-retire');
   });
 
-  it('Reset returns the scenario picker to the default scenario', async () => {
+  it('Reset restores the selected scenario and market defaults without changing the picker', async () => {
     render(<App />);
     fireEvent.change(await screen.findByLabelText('Scenario'), { target: { value: 'early-retire' } });
+    fireEvent.change(screen.getByLabelText('Volatility slider'), { target: { value: '20' } });
+    fireEvent.change(screen.getByLabelText('Simulations slider'), { target: { value: '5000' } });
+
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
-    await waitFor(() => expect(screen.getByLabelText('Scenario')).toHaveValue('leave-it'));
+
+    await waitFor(() => {
+      const q = new URLSearchParams(window.location.search);
+      expect(q.get('age')).toBe('30');
+      expect(q.get('horizon')).toBe('60');
+      expect(q.get('bal')).toBe('1000000');
+      expect(q.get('spend')).toBe('40000');
+      expect(q.get('vol')).toBe('15');
+      expect(q.get('sims')).toBe('10000');
+    });
+    expect(screen.getByLabelText('Scenario')).toHaveValue('early-retire');
   });
 });
