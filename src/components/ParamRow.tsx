@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { cn } from '../lib/cn';
 import { clamp, type FieldDef } from '../lib/fields';
 import { formatMoney, formatPercent } from '../lib/format';
@@ -23,13 +23,17 @@ function formatValue(def: FieldDef, value: number): string {
 export default function ParamRow({ def, value, onChange }: ParamRowProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
+  const doneRef = useRef(false);
 
   const start = () => {
+    doneRef.current = false;
     setDraft(String(value));
     setEditing(true);
   };
 
   const commit = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
     const n = Number(draft);
     if (Number.isFinite(n)) onChange(clamp(n, def.min, def.max));
     setEditing(false);
@@ -47,7 +51,7 @@ export default function ParamRow({ def, value, onChange }: ParamRowProps) {
             onBlur={commit}
             onKeyDown={(e) => {
               if (e.key === 'Enter') commit();
-              if (e.key === 'Escape') setEditing(false);
+              if (e.key === 'Escape') { doneRef.current = true; setEditing(false); }
             }}
             aria-label={`${def.label} value`}
             className="tnum w-24 rounded border border-[#e4e5e8] px-1.5 py-0.5 text-right text-[12.5px] font-semibold text-ink focus:outline-none focus:ring-1 focus:ring-accent"
