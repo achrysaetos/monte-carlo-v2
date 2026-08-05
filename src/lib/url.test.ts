@@ -39,4 +39,17 @@ describe('url codec', () => {
   it('handles an empty search string', () => {
     expect(parseParams('')).toEqual(DEFAULT_PARAMS);
   });
+
+  it('clamps out-of-range values to field bounds', () => {
+    const p = parseParams('?age=999&horizon=9999&ret=99&sims=999999', DEFAULT_PARAMS);
+    expect(p.currentAge).toBe(120);
+    expect(p.endAge).toBe(120);
+    expect(p.expectedReturn).toBe(20);
+    expect(p.simCount).toBe(50000);
+  });
+
+  it('clamps an empty numeric value to the field minimum', () => {
+    const p = parseParams('?age=', DEFAULT_PARAMS);
+    expect(p.currentAge).toBe(1);
+  });
 });

@@ -1,4 +1,12 @@
+import { MARKET_FIELDS, PLAN_FIELDS, SIM_FIELD } from './fields';
 import { DEFAULT_PARAMS, type Params, type Unit } from './types';
+
+const BOUNDS: Record<string, { min: number; max: number }> = Object.fromEntries(
+  [...PLAN_FIELDS, ...MARKET_FIELDS, SIM_FIELD].map((f) => [
+    f.key,
+    { min: f.min, max: f.max },
+  ]),
+);
 
 const KEY: Record<keyof Params, string> = {
   currentAge: 'age',
@@ -28,7 +36,9 @@ export function parseParams(search: string, fallback: Params = DEFAULT_PARAMS): 
   const num = (k: keyof Params): number => {
     const raw = q.get(KEY[k]);
     const n = raw === null ? NaN : Number(raw);
-    return Number.isFinite(n) ? n : (fallback[k] as number);
+    if (!Number.isFinite(n)) return fallback[k] as number;
+    const b = BOUNDS[k];
+    return b ? Math.min(b.max, Math.max(b.min, n)) : n;
   };
   const unitRaw = q.get(KEY.display);
   const unit: Unit = unitRaw === 'real' || unitRaw === 'nominal' ? unitRaw : fallback.display;
