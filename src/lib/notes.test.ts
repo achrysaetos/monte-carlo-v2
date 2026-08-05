@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { buildNarrative } from './notes';
+
+describe('buildNarrative', () => {
+  it('describes spending when only spending is set', () => {
+    expect(
+      buildNarrative({ currentAge: 30, initialBalance: 1_000_000, annualSaving: 0, annualSpending: 40_000 }),
+    ).toBe('You are 30 years old. You have $1M. You spend $40K each year.');
+  });
+
+  it('describes saving when only saving is set', () => {
+    expect(
+      buildNarrative({ currentAge: 22, initialBalance: 0, annualSaving: 100_000, annualSpending: 0 }),
+    ).toBe('You are 22 years old. You have $0. You save $100K each year.');
+  });
+
+  it('mentions both when saving and spending are set', () => {
+    expect(
+      buildNarrative({ currentAge: 35, initialBalance: 500_000, annualSaving: 60_000, annualSpending: 40_000 }),
+    ).toBe('You are 35 years old. You have $500K. You save $60K and spend $40K each year.');
+  });
+
+  it('says neither is saved nor spent when both are zero', () => {
+    expect(
+      buildNarrative({ currentAge: 25, initialBalance: 200_000, annualSaving: 0, annualSpending: 0 }),
+    ).toBe("You are 25 years old. You have $200K. You don't save or spend each year.");
+  });
+});
