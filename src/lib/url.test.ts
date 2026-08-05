@@ -52,4 +52,18 @@ describe('url codec', () => {
     const p = parseParams('?age=', DEFAULT_PARAMS);
     expect(p.currentAge).toBe(1);
   });
+
+  it('normalizes finite values to field steps and integer seeds', () => {
+    const p = parseParams(
+      '?age=30.4&horizon=31.6&sims=500.5&vol=12.24&seed=42.9',
+      DEFAULT_PARAMS,
+    );
+    expect(p.currentAge).toBe(30);
+    expect(p.endAge).toBe(32);
+    expect(p.simCount).toBe(500);
+    expect(p.volatility).toBe(12);
+    expect(p.seed).toBe(43);
+
+    expect(parseParams('?seed=-1e308', DEFAULT_PARAMS).seed).toBe(0);
+  });
 });

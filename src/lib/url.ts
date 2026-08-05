@@ -1,11 +1,15 @@
-import { MARKET_FIELDS, PLAN_FIELDS, SIM_FIELD } from './fields';
+import {
+  MARKET_FIELDS,
+  normalizeFieldValue,
+  PLAN_FIELDS,
+  SEED_FIELD,
+  SIM_FIELD,
+  type FieldDef,
+} from './fields';
 import { DEFAULT_PARAMS, type Params, type Unit } from './types';
 
-const BOUNDS: Record<string, { min: number; max: number }> = Object.fromEntries(
-  [...PLAN_FIELDS, ...MARKET_FIELDS, SIM_FIELD].map((f) => [
-    f.key,
-    { min: f.min, max: f.max },
-  ]),
+const FIELDS: Record<string, FieldDef> = Object.fromEntries(
+  [...PLAN_FIELDS, ...MARKET_FIELDS, SIM_FIELD, SEED_FIELD].map((f) => [f.key, f]),
 );
 
 const KEY: Record<keyof Params, string> = {
@@ -34,11 +38,13 @@ export function serializeParams(p: Params): string {
 export function parseParams(search: string, fallback: Params = DEFAULT_PARAMS): Params {
   const q = new URLSearchParams(search);
   const num = (k: keyof Params): number => {
+    const field = FIELDS[k];
     const raw = q.get(KEY[k]);
     const n = raw === null ? NaN : Number(raw);
-    if (!Number.isFinite(n)) return fallback[k] as number;
-    const b = BOUNDS[k];
-    return b ? Math.min(b.max, Math.max(b.min, n)) : n;
+    if (!Number.isFinite(n)) {
+      return field ? normalizeFieldValue(fallback[k] as number, field) : (fallback[k] as number);
+    }
+    return field ? normalizeFieldValue(n, field) : n;
   };
   const unitRaw = q.get(KEY.display);
   const unit: Unit = unitRaw === 'real' || unitRaw === 'nominal' ? unitRaw : fallback.display;

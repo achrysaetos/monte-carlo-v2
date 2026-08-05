@@ -47,4 +47,26 @@ describe('useSimulation', () => {
     await waitFor(() => expect(result.current.pending).toBe(false));
     expect(result.current.result!.summary.medianAtEnd).toBe(before);
   });
+
+  it('does not rerun the nominal engine when inflation changes', async () => {
+    const { result, rerender } = renderHook((p) => useSimulation(p, 50), {
+      initialProps: DEFAULT_PARAMS,
+    });
+    await waitFor(() => expect(result.current.result).toBeDefined());
+    const firstResult = result.current.result;
+
+    rerender({ ...DEFAULT_PARAMS, inflation: 4 });
+    await waitFor(() => expect(result.current.pending).toBe(false));
+
+    expect(result.current.result).toBe(firstResult);
+  });
+
+  it('surfaces simulation failures instead of throwing from the timer', async () => {
+    const { result } = renderHook((p) => useSimulation(p, 10), {
+      initialProps: { ...DEFAULT_PARAMS, endAge: 31.5 },
+    });
+
+    await waitFor(() => expect(result.current.error).toBe('Unable to calculate this forecast'));
+    expect(result.current.pending).toBe(false);
+  });
 });

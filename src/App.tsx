@@ -1,15 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import ControlPanel from './components/ControlPanel';
 import FanChart from './components/FanChart';
 import Header from './components/Header';
 import SummaryCards from './components/SummaryCards';
 import { useSimulation } from './hooks/useSimulation';
+import { buildInflationFactors } from './lib/simulate';
+import { cn } from './lib/cn';
 import { parseParams, serializeParams } from './lib/url';
 import type { Params } from './lib/types';
 
 export default function App() {
   const [params, setParams] = useState<Params>(() => parseParams(window.location.search));
-  const { result, error } = useSimulation(params);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { result, error, pending } = useSimulation(params);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -24,7 +27,11 @@ export default function App() {
   }, [patch]);
 
   const invalid = params.endAge <= params.currentAge;
-  const lastFactor = result?.inflationFactors.at(-1) ?? 1;
+  const inflationFactors = useMemo(
+    () => (result ? buildInflationFactors(result.ages.length, params.inflation) : []),
+    [result, params.inflation],
+  );
+  const lastFactor = inflationFactors.at(-1) ?? 1;
 
   return (
     <div className="flex h-screen flex-col">
@@ -32,23 +39,59 @@ export default function App() {
         display={params.display}
         currentAge={params.currentAge}
         endAge={params.endAge}
+        sidebarOpen={sidebarOpen}
         onDisplayChange={(display) => patch({ display })}
         onRerun={rerun}
+        onToggleSidebar={() => setSidebarOpen((open) => !open)}
       />
       <div className="flex min-h-0 flex-1">
-        <aside className="w-[252px] shrink-0 overflow-y-auto border-r border-hairline p-5">
+        {sidebarOpen && (
+          <button
+            type="button"
+            aria-label="Close controls"
+            onClick={() => setSidebarOpen(false)}
+            className="fixed inset-0 z-20 bg-ink/20 md:hidden"
+          />
+        )}
+        <aside
+          id="forecast-controls"
+          aria-label="Forecast controls"
+          className={cn(
+            'fixed inset-y-0 left-0 z-30 w-[280px] overflow-y-auto border-r border-hairline bg-paper p-5 shadow-lg md:static md:z-auto md:block md:h-auto md:w-[252px] md:shrink-0 md:overflow-y-auto md:shadow-none',
+            sidebarOpen ? 'block' : 'hidden md:block',
+          )}
+        >
+          <div className="mb-5 flex items-center justify-between md:hidden">
+            <span className="text-[12px] font-semibold text-ink">Forecast controls</span>
+            <button
+              type="button"
+              aria-label="Close controls"
+              onClick={() => setSidebarOpen(false)}
+              className="rounded-md px-2 py-1 text-muted hover:text-ink"
+            >
+              ×
+            </button>
+          </div>
           <ControlPanel params={params} onChange={patch} />
           <p className="mt-6 text-[11px] text-faint">
             {params.simCount.toLocaleString()} simulated futures · seed {params.seed}
           </p>
         </aside>
         <main className="min-w-0 flex-1 overflow-y-auto p-6">
-          {invalid || !result || error ? (
-            <div className="flex h-full items-center justify-center text-muted">
-              Set your forecast horizon
+          {invalid || error || !result ? (
+            <div
+              role={invalid || error ? 'alert' : 'status'}
+              className="flex h-full items-center justify-center text-muted"
+            >
+              {invalid ? 'Set your forecast horizon' : error ?? 'Calculating forecast…'}
             </div>
           ) : (
             <>
+              {pending && (
+                <div role="status" className="mb-3 text-[11px] text-muted">
+                  Updating forecast…
+                </div>
+              )}
               <SummaryCards
                 summary={result.summary}
                 lastFactor={lastFactor}
@@ -56,9 +99,14 @@ export default function App() {
                 display={params.display}
               />
               <div className="mt-4">
-                <FanChart result={result} display={params.display} showPaths={params.showPaths} />
+                <FanChart
+                  result={result}
+                  inflationFactors={inflationFactors}
+                  display={params.display}
+                  showPaths={params.showPaths}
+                />
               </div>
-              <div className="mt-1 flex items-center gap-6 px-1 text-[11.5px] text-muted">
+              <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-2 px-1 text-[11.5px] text-muted">
                 <span className="flex items-center gap-1.5">
                   <span className="inline-block h-1.5 w-5 rounded-full bg-accent/30" />
                   90% of futures

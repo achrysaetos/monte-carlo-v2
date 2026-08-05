@@ -5,7 +5,10 @@ test('loads, adjusts a slider, toggles nominal, and re-runs', async ({ page }) =
 
   await expect(page.getByRole('heading', { name: 'Wealth forecast' })).toBeVisible();
   await expect(page.getByText('Median at 95')).toBeVisible();
-  await expect(page.getByLabel('Net worth fan chart')).toBeVisible();
+  const chart = page.getByLabel('Net worth fan chart');
+  await expect(chart).toBeVisible();
+  expect((await chart.boundingBox())?.width ?? 0).toBeGreaterThan(250);
+  await expect(page.locator('canvas')).toBeVisible();
 
   // Range inputs can't be text-filled; drive the native value setter + event.
   await page
@@ -33,4 +36,32 @@ test('loads, adjusts a slider, toggles nominal, and re-runs', async ({ page }) =
   await expect
     .poll(() => new URL(page.url()).searchParams.get('seed'))
     .not.toBe(seedBefore);
+});
+
+test('keeps controls and chart usable on a narrow viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  await expect(page.getByRole('button', { name: 'Open controls' })).toBeVisible();
+  const chart = page.getByLabel('Net worth fan chart');
+  await expect(chart).toBeVisible();
+  expect((await chart.boundingBox())?.width ?? 0).toBeGreaterThan(250);
+  await expect(page.getByText('View chart data')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Open controls' }).click();
+  await expect(page.getByRole('button', { name: 'Close controls' }).first()).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  await expect(page.getByRole('complementary', { name: 'Forecast controls' })).toBeVisible();
+});
+
+test('normalizes malformed numeric URL values before simulation', async ({ page }) => {
+  await page.goto('/?age=30&horizon=31.5&sims=500.5');
+
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get('horizon'))
+    .toBe('32');
+  await expect.poll(() => new URL(page.url()).searchParams.get('sims')).toBe('500');
+  await expect(page.getByText('Median at 32')).toBeVisible();
 });

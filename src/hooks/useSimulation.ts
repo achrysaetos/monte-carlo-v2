@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  buildInflationFactors,
   extractSamplePaths,
   simulate,
   type EngineParams,
@@ -54,24 +53,31 @@ export function useSimulation(params: Params, debounceMs = 150): SimulationState
     }
     setState((prev) => ({ ...prev, pending: true }));
     timer.current = window.setTimeout(() => {
-      const res = simulate(engineParams);
-      const ages: number[] = [];
-      for (let a = engineParams.currentAge; a <= engineParams.endAge; a++) ages.push(a);
-      const { bands, summary } = summarize(res.data, res.simCount, res.steps, ages);
-      setState({
-        result: {
-          ages,
-          bands,
-          summary,
-          samplePaths: extractSamplePaths(res),
-          inflationFactors: buildInflationFactors(res.steps, params.inflation),
-        },
-        error: null,
-        pending: false,
-      });
+      try {
+        const res = simulate(engineParams);
+        const ages: number[] = [];
+        for (let a = engineParams.currentAge; a <= engineParams.endAge; a++) ages.push(a);
+        const { bands, summary } = summarize(res.data, res.simCount, res.steps, ages);
+        setState({
+          result: {
+            ages,
+            bands,
+            summary,
+            samplePaths: extractSamplePaths(res),
+          },
+          error: null,
+          pending: false,
+        });
+      } catch {
+        setState({
+          result: undefined,
+          error: 'Unable to calculate this forecast',
+          pending: false,
+        });
+      }
     }, debounceMs);
     return () => window.clearTimeout(timer.current);
-  }, [engineParams, params.inflation, debounceMs]);
+  }, [engineParams, debounceMs]);
 
   return state;
 }

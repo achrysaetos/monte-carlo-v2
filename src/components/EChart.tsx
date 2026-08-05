@@ -1,10 +1,15 @@
 import { useEffect, useRef } from 'react';
-import * as echarts from 'echarts';
-import type { EChartsOption } from 'echarts';
+import * as echarts from 'echarts/core';
+import { LineChart } from 'echarts/charts';
+import { GridComponent, TooltipComponent } from 'echarts/components';
+import type { ECharts, EChartsOption } from 'echarts';
+import { CanvasRenderer } from 'echarts/renderers';
+
+echarts.use([LineChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
 export default function EChart({ option }: { option: EChartsOption }) {
   const ref = useRef<HTMLDivElement>(null);
-  const chartRef = useRef<echarts.ECharts | null>(null);
+  const chartRef = useRef<ECharts | null>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -29,6 +34,7 @@ export default function EChart({ option }: { option: EChartsOption }) {
       ref={ref}
       role="img"
       aria-label="Net worth fan chart"
+      tabIndex={0}
       className="h-[420px] w-full"
     />
   );

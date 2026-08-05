@@ -47,4 +47,22 @@ describe('summarize', () => {
     const { summary } = summarize(d, 2, 3, ages);
     expect(summary.runOutProbability).toBe(0);
   });
+
+  it('rejects non-integral or mismatched dimensions', () => {
+    expect(() => summarize(data, 4.5, steps, ages)).toThrow(/integer/);
+    expect(() => summarize(data, 5, 3.5, ages)).toThrow(/integer/);
+    expect(() => summarize(data, 5, 4, ages)).toThrow(/ages/);
+  });
+
+  it('keeps percentile bands ordered for unsorted columns', () => {
+    const values = [91, 4, 58, 17, 73, 29, 86, 42, 11, 65];
+    const d = new Float64Array(values.flatMap((value) => [value, value + 1]));
+    const { bands } = summarize(d, values.length, 2, [30, 31]);
+    for (const band of bands) {
+      expect(band.p5).toBeLessThanOrEqual(band.p25);
+      expect(band.p25).toBeLessThanOrEqual(band.p50);
+      expect(band.p50).toBeLessThanOrEqual(band.p75);
+      expect(band.p75).toBeLessThanOrEqual(band.p95);
+    }
+  });
 });

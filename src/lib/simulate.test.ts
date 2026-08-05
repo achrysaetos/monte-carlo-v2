@@ -48,6 +48,19 @@ describe('simulate', () => {
   it('throws when the horizon is invalid', () => {
     expect(() => simulate({ ...base, endAge: 30 })).toThrow('endAge must be > currentAge');
   });
+
+  it('rejects non-integral dimensions before allocating simulation data', () => {
+    expect(() => simulate({ ...base, endAge: 40.5 })).toThrow(/integer/);
+    expect(() => simulate({ ...base, simCount: 5.5 })).toThrow(/integer/);
+  });
+
+  it('rejects horizons larger than the supported maximum', () => {
+    expect(() => simulate({ ...base, endAge: 151 })).toThrow(/maximum/);
+  });
+
+  it('rejects ages outside the supported range', () => {
+    expect(() => simulate({ ...base, currentAge: 0 })).toThrow(/ages/);
+  });
 });
 
 describe('buildInflationFactors', () => {

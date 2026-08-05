@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { cn } from '../lib/cn';
-import { clamp, type FieldDef } from '../lib/fields';
+import { normalizeFieldValue, type FieldDef } from '../lib/fields';
 import { formatMoney, formatPercent } from '../lib/format';
 
 export interface ParamRowProps {
@@ -35,7 +35,7 @@ export default function ParamRow({ def, value, onChange }: ParamRowProps) {
     if (doneRef.current) return;
     doneRef.current = true;
     const n = Number(draft);
-    if (Number.isFinite(n)) onChange(clamp(n, def.min, def.max));
+    if (Number.isFinite(n)) onChange(normalizeFieldValue(n, def));
     setEditing(false);
   };
 
@@ -76,7 +76,7 @@ export default function ParamRow({ def, value, onChange }: ParamRowProps) {
         max={def.max}
         step={def.step}
         value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onChange={(e) => onChange(normalizeFieldValue(Number(e.target.value), def))}
         aria-label={`${def.label} slider`}
         className="mt-1.5 h-1 w-full cursor-pointer appearance-none rounded-full bg-track accent-accent"
       />

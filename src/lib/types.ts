@@ -35,7 +35,6 @@ export interface SimulationResult {
   bands: BandPoint[];
   summary: Summary;
   samplePaths: number[][];
-  inflationFactors: number[];
 }
 
 export const DEFAULT_PARAMS: Params = {

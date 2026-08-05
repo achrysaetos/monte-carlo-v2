@@ -35,7 +35,7 @@ export default function SummaryCards({ summary, lastFactor, endAge, display }: S
       ? '< 1%'
       : `${Math.round(summary.runOutProbability * 100)}%`;
   return (
-    <div className="flex flex-wrap items-baseline gap-x-11 gap-y-3">
+    <div aria-live="polite" aria-atomic="true" className="flex flex-wrap items-baseline gap-x-11 gap-y-3">
       <Stat label={`Median at ${endAge}`} value={formatMoney(median)} />
       <Stat label="Even the worst 5% end with" value={formatMoney(p5)} />
       <Stat label="Chance of running out" value={runOutText} accent />

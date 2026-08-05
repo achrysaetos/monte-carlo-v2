@@ -5,19 +5,33 @@ export interface HeaderProps {
   display: Unit;
   currentAge: number;
   endAge: number;
+  sidebarOpen: boolean;
   onDisplayChange: (unit: Unit) => void;
   onRerun: () => void;
+  onToggleSidebar: () => void;
 }
 
 export default function Header({
   display,
   currentAge,
   endAge,
+  sidebarOpen,
   onDisplayChange,
   onRerun,
+  onToggleSidebar,
 }: HeaderProps) {
   return (
     <header className="flex items-center gap-2.5 border-b border-hairline px-6 py-3.5">
+      <button
+        type="button"
+        aria-label={sidebarOpen ? 'Close controls' : 'Open controls'}
+        aria-expanded={sidebarOpen}
+        aria-controls="forecast-controls"
+        onClick={onToggleSidebar}
+        className="rounded-md border border-hairline px-2 py-1 text-[11px] text-muted hover:text-ink md:hidden"
+      >
+        Controls
+      </button>
       <div className="mr-1 h-[22px] w-[22px] rounded-[7px] bg-gradient-to-br from-accent to-[#8b7cf6]" />
       <h1 className="text-[13.5px] font-semibold tracking-[-0.01em]">Wealth forecast</h1>
       <span className="text-[12.5px] text-muted">

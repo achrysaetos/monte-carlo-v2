@@ -32,6 +32,23 @@ export const SIM_FIELD: FieldDef = {
   kind: 'count',
 };
 
+export const SEED_FIELD: FieldDef = {
+  key: 'seed',
+  label: 'Seed',
+  min: 0,
+  max: 2 ** 31 - 1,
+  step: 1,
+  kind: 'count',
+};
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
+}
+
+export function normalizeFieldValue(value: number, def: FieldDef): number {
+  if (!Number.isFinite(value)) return def.min;
+  const clamped = clamp(value, def.min, def.max);
+  const steps = Math.round((clamped - def.min) / def.step);
+  const snapped = def.min + steps * def.step;
+  return Number(snapped.toFixed(12));
 }

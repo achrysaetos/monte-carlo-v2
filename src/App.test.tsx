@@ -4,8 +4,9 @@ import App from './App';
 
 const { mockSetOption } = vi.hoisted(() => ({ mockSetOption: vi.fn() }));
 
-vi.mock('echarts', () => ({
+vi.mock('echarts/core', () => ({
   init: () => ({ setOption: mockSetOption, resize: vi.fn(), dispose: vi.fn() }),
+  use: vi.fn(),
 }));
 
 describe('App', () => {
@@ -20,6 +21,20 @@ describe('App', () => {
     await waitFor(() => expect(screen.getByText('Median at 95')).toBeInTheDocument());
     expect(screen.getByText('Even the worst 5% end with')).toBeInTheDocument();
     expect(screen.getByText('Chance of running out')).toBeInTheDocument();
+  });
+
+  it('shows calculation status before the first result is ready', () => {
+    render(<App />);
+    expect(screen.getByRole('status')).toHaveTextContent('Calculating forecast');
+  });
+
+  it('provides a mobile controls toggle', () => {
+    render(<App />);
+    const toggle = screen.getByRole('button', { name: 'Open controls' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('complementary', { name: 'Forecast controls' })).toBeInTheDocument();
   });
 
   it('updates the URL when a param changes', async () => {
