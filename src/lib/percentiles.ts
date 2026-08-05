@@ -1,6 +1,16 @@
 import type { BandPoint, Summary } from './types';
 
-export const PCTS = [0.05, 0.25, 0.5, 0.75, 0.95] as const;
+export const PCTS = {
+  p5: 0.05,
+  p10: 0.1,
+  p25: 0.25,
+  p50: 0.5,
+  p75: 0.75,
+  p90: 0.9,
+  p95: 0.95,
+} as const;
+
+export const BAND_KEYS = ['p5', 'p10', 'p25', 'p50', 'p75', 'p90', 'p95'] as const;
 
 function nearestRankIndex(p: number, n: number): number {
   return Math.max(0, Math.ceil(p * n) - 1);
@@ -66,20 +76,12 @@ export function summarize(
       if (!Number.isFinite(value)) throw new Error('data must contain only finite values');
       column[s] = value;
     }
-    // The five rank selections avoid sorting the full column for every age.
-    const p5 = selectK(column, nearestRankIndex(0.05, simCount));
-    const p25 = selectK(column, nearestRankIndex(0.25, simCount));
-    const p50 = selectK(column, nearestRankIndex(0.5, simCount));
-    const p75 = selectK(column, nearestRankIndex(0.75, simCount));
-    const p95 = selectK(column, nearestRankIndex(0.95, simCount));
-    bands.push({
-      age: ages[t],
-      p5,
-      p25,
-      p50,
-      p75,
-      p95,
-    });
+    // The rank selections avoid sorting the full column for every age.
+    const point = { age: ages[t] } as BandPoint;
+    for (const key of BAND_KEYS) {
+      point[key] = selectK(column, nearestRankIndex(PCTS[key], simCount));
+    }
+    bands.push(point);
   }
   const last = bands[steps - 1];
   return {

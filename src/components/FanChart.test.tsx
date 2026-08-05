@@ -12,8 +12,8 @@ vi.mock('echarts/core', () => ({
 const result = {
   ages: [30, 31],
   bands: [
-    { age: 30, p5: 100, p25: 200, p50: 300, p75: 400, p95: 500 },
-    { age: 31, p5: 110, p25: 220, p50: 330, p75: 440, p95: 550 },
+    { age: 30, p5: 100, p10: 150, p25: 200, p50: 300, p75: 400, p90: 450, p95: 500 },
+    { age: 31, p5: 110, p10: 160, p25: 220, p50: 330, p75: 440, p90: 490, p95: 550 },
   ],
   summary: { medianAtEnd: 330, p5AtEnd: 110, runOutProbability: 0 },
   samplePaths: [

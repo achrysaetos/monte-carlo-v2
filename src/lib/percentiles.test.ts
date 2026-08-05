@@ -17,8 +17,26 @@ const data = new Float64Array([
 describe('summarize', () => {
   it('computes nearest-rank percentiles per age', () => {
     const { bands } = summarize(data, simCount, steps, ages);
-    expect(bands[0]).toEqual({ age: 30, p5: 100, p25: 200, p50: 300, p75: 400, p95: 500 });
-    expect(bands[2]).toEqual({ age: 32, p5: 80, p25: 220, p50: 360, p75: 480, p95: 520 });
+    expect(bands[0]).toEqual({
+      age: 30,
+      p5: 100,
+      p10: 100,
+      p25: 200,
+      p50: 300,
+      p75: 400,
+      p90: 500,
+      p95: 500,
+    });
+    expect(bands[2]).toEqual({
+      age: 32,
+      p5: 80,
+      p10: 80,
+      p25: 220,
+      p50: 360,
+      p75: 480,
+      p90: 520,
+      p95: 520,
+    });
   });
 
   it('derives summary from the last age column', () => {
@@ -59,10 +77,12 @@ describe('summarize', () => {
     const d = new Float64Array(values.flatMap((value) => [value, value + 1]));
     const { bands } = summarize(d, values.length, 2, [30, 31]);
     for (const band of bands) {
-      expect(band.p5).toBeLessThanOrEqual(band.p25);
+      expect(band.p5).toBeLessThanOrEqual(band.p10);
+      expect(band.p10).toBeLessThanOrEqual(band.p25);
       expect(band.p25).toBeLessThanOrEqual(band.p50);
       expect(band.p50).toBeLessThanOrEqual(band.p75);
-      expect(band.p75).toBeLessThanOrEqual(band.p95);
+      expect(band.p75).toBeLessThanOrEqual(band.p90);
+      expect(band.p90).toBeLessThanOrEqual(band.p95);
     }
   });
 });

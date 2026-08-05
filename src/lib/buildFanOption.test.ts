@@ -4,8 +4,8 @@ import { buildFanOption } from './buildFanOption';
 const view = {
   ages: [30, 31],
   bands: [
-    { age: 30, p5: 100, p25: 200, p50: 300, p75: 400, p95: 500 },
-    { age: 31, p5: 110, p25: 220, p50: 330, p75: 440, p95: 550 },
+    { age: 30, p5: 100, p10: 150, p25: 200, p50: 300, p75: 400, p90: 450, p95: 500 },
+    { age: 31, p5: 110, p10: 160, p25: 220, p50: 330, p75: 440, p90: 490, p95: 550 },
   ],
   samplePaths: [
     [100, 300],
@@ -49,5 +49,20 @@ describe('buildFanOption', () => {
     };
     const median = opt.series.find((s) => s.name === 'Median');
     expect(median?.data).toEqual([300, 330]);
+  });
+
+  it('pins the tooltip to the right and lists every band at the hovered age', () => {
+    const opt = buildFanOption(view) as unknown as {
+      tooltip: {
+        position: string;
+        formatter: (raw: unknown) => string;
+      };
+    };
+    expect(opt.tooltip.position).toBe('right');
+    const html = opt.tooltip.formatter([{ dataIndex: 1 }]);
+    for (const expected of ['P5', 'P10', 'P25', 'P50', 'P75', 'P90', 'P95']) {
+      expect(html).toContain(expected);
+    }
+    expect(html).toContain('Age 31');
   });
 });

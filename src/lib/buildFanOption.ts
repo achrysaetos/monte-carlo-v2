@@ -1,6 +1,7 @@
 import type { EChartsOption } from 'echarts';
 import { toUnit } from './convert';
 import { formatMoney } from './format';
+import { BAND_KEYS } from './percentiles';
 import type { BandPoint, Unit } from './types';
 
 export interface FanViewData {
@@ -16,15 +17,30 @@ const INK = '#0e0f13';
 const ACCENT = '#5a52e0';
 const ROSE = '#e6467f';
 
+const BAND_OPACITY: Record<(typeof BAND_KEYS)[number], number> = {
+  p5: 0.12,
+  p10: 0.11,
+  p25: 0.09,
+  p50: 0.08,
+  p75: 0.09,
+  p90: 0.11,
+  p95: 0.12,
+};
+
 export function buildFanOption(view: FanViewData): EChartsOption {
   const { ages, bands, display, showPaths } = view;
-  const at = (i: number, key: 'p5' | 'p25' | 'p50' | 'p75' | 'p95'): number =>
+  const at = (i: number, key: (typeof BAND_KEYS)[number]): number =>
     toUnit([bands[i][key]], [view.inflationFactors[i]], display)[0];
-  const p5 = ages.map((_, i) => at(i, 'p5'));
-  const p25 = ages.map((_, i) => at(i, 'p25'));
-  const p50 = ages.map((_, i) => at(i, 'p50'));
-  const p75 = ages.map((_, i) => at(i, 'p75'));
-  const p95 = ages.map((_, i) => at(i, 'p95'));
+
+  const seriesData: Record<(typeof BAND_KEYS)[number], number[]> = {
+    p5: ages.map((_, i) => at(i, 'p5')),
+    p10: ages.map((_, i) => at(i, 'p10')),
+    p25: ages.map((_, i) => at(i, 'p25')),
+    p50: ages.map((_, i) => at(i, 'p50')),
+    p75: ages.map((_, i) => at(i, 'p75')),
+    p90: ages.map((_, i) => at(i, 'p90')),
+    p95: ages.map((_, i) => at(i, 'p95')),
+  };
 
   const gapSeries = (name: string, hi: number[], lo: number[], opacity: number) => ({
     name,
@@ -81,6 +97,7 @@ export function buildFanOption(view: FanViewData): EChartsOption {
     },
     tooltip: {
       trigger: 'axis',
+      position: 'right',
       axisPointer: {
         type: 'cross',
         lineStyle: { color: '#d0d2d8', type: 'dashed' },
@@ -89,11 +106,15 @@ export function buildFanOption(view: FanViewData): EChartsOption {
       formatter: (raw: unknown) => {
         const params = raw as Array<{ dataIndex: number }>;
         const i = params[0]?.dataIndex ?? 0;
-        return [
-          `<b>${ages[i]} years old</b>`,
-          `Median ${formatMoney(p50[i])}`,
-          `90% band ${formatMoney(p5[i])} – ${formatMoney(p95[i])}`,
-        ].join('<br/>');
+        const rows = BAND_KEYS.map((key) => {
+          const isMedian = key === 'p50';
+          const value = formatMoney(seriesData[key][i]);
+          const label = key.replace('p', 'P');
+          return `<div style="display:flex;justify-content:space-between;gap:2rem;font-weight:${
+            isMedian ? 600 : 400
+          }"><span style="color:#9a9fa7">${label}</span><span style="text-align:right">${value}</span></div>`;
+        }).join('');
+        return `<div style="min-width:110px"><b>Age ${ages[i]}</b>${rows}</div>`;
       },
     },
     series: [
@@ -102,7 +123,7 @@ export function buildFanOption(view: FanViewData): EChartsOption {
         name: 'p5',
         type: 'line',
         stack: 'fan',
-        data: p5,
+        data: seriesData.p5,
         showSymbol: false,
         lineStyle: { color: ACCENT, width: 1, opacity: 0.5 },
         areaStyle: { color: ACCENT, opacity: 0 },
@@ -110,14 +131,16 @@ export function buildFanOption(view: FanViewData): EChartsOption {
         emphasis: { disabled: true },
         tooltip: { show: false },
       },
-      gapSeries('p5–p25', p25, p5, 0.1),
-      gapSeries('p25–p50', p50, p25, 0.09),
-      gapSeries('p50–p75', p75, p50, 0.08),
-      gapSeries('p75–p95', p95, p75, 0.07),
+      gapSeries('p5–p10', seriesData.p10, seriesData.p5, BAND_OPACITY.p10),
+      gapSeries('p10–p25', seriesData.p25, seriesData.p10, BAND_OPACITY.p25),
+      gapSeries('p25–p50', seriesData.p50, seriesData.p25, BAND_OPACITY.p50),
+      gapSeries('p50–p75', seriesData.p75, seriesData.p50, BAND_OPACITY.p75),
+      gapSeries('p75–p90', seriesData.p90, seriesData.p75, BAND_OPACITY.p90),
+      gapSeries('p90–p95', seriesData.p95, seriesData.p90, BAND_OPACITY.p95),
       {
         name: 'Median',
         type: 'line',
-        data: p50,
+        data: seriesData.p50,
         showSymbol: false,
         lineStyle: { color: INK, width: 2 },
         z: 10,
