@@ -7,7 +7,7 @@ import ScenarioPicker from './components/ScenarioPicker';
 import SummaryCards from './components/SummaryCards';
 import Notes, { type NotesRow } from './components/Notes';
 import { useSimulation } from './hooks/useSimulation';
-import { MARKET_FIELDS } from './lib/fields';
+import { HOME_FIELDS, MARKET_FIELDS, RETIREMENT_FIELDS } from './lib/fields';
 import { buildInflationFactors } from './lib/simulate';
 import { toUnit } from './lib/convert';
 import { formatMoney } from './lib/format';
@@ -54,6 +54,11 @@ export default function App() {
       ...(Object.fromEntries(
         MARKET_FIELDS.map((f) => [f.key, DEFAULT_PARAMS[f.key]]),
       ) as Partial<Params>),
+      ...(Object.fromEntries(
+        [...HOME_FIELDS, ...RETIREMENT_FIELDS].map((f) => [f.key, DEFAULT_PARAMS[f.key]]),
+      ) as Partial<Params>),
+      buyHome: DEFAULT_PARAMS.buyHome,
+      retire: DEFAULT_PARAMS.retire,
       simCount: DEFAULT_PARAMS.simCount,
     };
     patch(defaults);

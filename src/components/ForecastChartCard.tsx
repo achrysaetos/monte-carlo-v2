@@ -27,7 +27,7 @@ export default function ForecastChartCard({
             id="portfolio-value-heading"
             className="text-[16px] font-semibold tracking-[-0.02em] text-ink"
           >
-            Portfolio value over time
+            Net worth over time
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11.5px] text-muted">

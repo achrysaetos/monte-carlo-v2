@@ -21,7 +21,7 @@ const result = {
 describe('ForecastChartCard', () => {
   it('renders the heading and legend', () => {
     render(<ForecastChartCard result={result} inflationFactors={[1, 1.02]} display="nominal" showPaths onTogglePaths={() => {}} />);
-    expect(screen.getByRole('heading', { name: 'Portfolio value over time' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Net worth over time' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Sample paths/ })).toHaveAttribute('aria-pressed', 'true');
   });
 

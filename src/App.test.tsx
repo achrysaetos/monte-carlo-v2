@@ -21,7 +21,7 @@ describe('App', () => {
     await waitFor(() => expect(screen.getByText('Median at 60')).toBeInTheDocument());
     expect(screen.getByText('Even the worst 5% end with')).toBeInTheDocument();
     expect(screen.getByText('Chance of running out')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Portfolio value over time' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Net worth over time' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'At a glance' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Net worth by age' })).toBeInTheDocument();
     expect(screen.getByText('Monte Carlo Portfolio Simulation')).toBeInTheDocument();
@@ -137,5 +137,18 @@ describe('App', () => {
     render(<App />);
     expect(await screen.findByText(/You are 25 years old/)).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Net worth by age' })).toBeInTheDocument();
+  });
+
+  it('reset restores home and retirement to defaults', async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByLabelText('Own a home'));
+    fireEvent.click(screen.getByLabelText('Retire'));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    await waitFor(() => {
+      const q = new URLSearchParams(window.location.search);
+      expect(q.get('home')).toBe('false');
+      expect(q.get('retire')).toBe('false');
+      expect(q.get('hprice')).toBe('450000');
+    });
   });
 });
