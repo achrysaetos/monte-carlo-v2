@@ -33,9 +33,9 @@ New `Params` fields (all in `DEFAULT_PARAMS`):
 | `homeRate` | 6.5 | 0–20 | 0.25 | pct | `hrate` |
 | `homeTerm` | 30 | 1–40 | 1 | count | `hterm` |
 | `homeAppreciation` | 3 | −5–15 | 0.5 | pct | `happr` |
-| `homeUpkeep` | 3 | 0–10 | 0.1 | pct | `hupk` |
+| `homeUpkeep` | 3.5 | 0–10 | 0.1 | pct | `hupk` |
 | `retire` | false | — | — | toggle | `retire` |
-| `retirementAge` | 65 | 1–120 | 1 | age | `retage` |
+| `retirementAge` | 40 | 1–120 | 1 | age | `retage` |
 | `retirementSaving` | 0 | 0–1M | 1000 | money | `retsave` |
 | `retirementSpending` | 60_000 | 0–1M | 1000 | money | `retspend` |
 

@@ -43,7 +43,8 @@ describe('home and retirement fields', () => {
   it('keeps the spec defaults within bounds', () => {
     expect(normalizeFieldValue(DEFAULT_PARAMS.homePrice, HOME_FIELDS[1])).toBe(1_000_000);
     expect(normalizeFieldValue(DEFAULT_PARAMS.homeRate, HOME_FIELDS[3])).toBe(6.5);
-    expect(normalizeFieldValue(DEFAULT_PARAMS.homeUpkeep, HOME_FIELDS[6])).toBe(3);
+    expect(normalizeFieldValue(DEFAULT_PARAMS.homeUpkeep, HOME_FIELDS[6])).toBe(3.5);
+    expect(normalizeFieldValue(DEFAULT_PARAMS.retirementAge, RETIREMENT_FIELDS[0])).toBe(40);
     expect(normalizeFieldValue(DEFAULT_PARAMS.retirementSaving, RETIREMENT_FIELDS[1])).toBe(0);
     expect(normalizeFieldValue(DEFAULT_PARAMS.retirementSpending, RETIREMENT_FIELDS[2])).toBe(60_000);
   });

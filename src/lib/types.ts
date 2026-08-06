@@ -73,9 +73,9 @@ export const DEFAULT_PARAMS: Params = {
   homeRate: 6.5,
   homeTerm: 30,
   homeAppreciation: 3,
-  homeUpkeep: 3,
+  homeUpkeep: 3.5,
   retire: false,
-  retirementAge: 65,
+  retirementAge: 40,
   retirementSaving: 0,
   retirementSpending: 60000,
 };
