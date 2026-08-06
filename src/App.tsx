@@ -140,11 +140,6 @@ export default function App() {
             </div>
           ) : (
             <>
-              {pending && (
-                <div role="status" className="mb-3 text-[11px] text-muted">
-                  Updating forecast…
-                </div>
-              )}
               <SummaryCards
                 summary={result.summary}
                 lastFactor={lastFactor}
@@ -177,7 +172,9 @@ export default function App() {
                       <span className="inline-block h-[2px] w-5 bg-path/60" />
                       Sample paths
                     </button>
-                    <span className="ml-auto">Hover any age</span>
+                    <span role="status" className="ml-auto">
+                      {pending ? 'Updating forecast…' : 'Hover any age'}
+                    </span>
                   </div>
                 </div>
                 <div className="lg:w-72 lg:shrink-0">
