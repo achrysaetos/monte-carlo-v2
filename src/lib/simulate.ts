@@ -1,5 +1,5 @@
 import { createGaussian } from './rng';
-import { annualHomePayment } from './home';
+import { annualHomePayment, homeValueAt } from './home';
 
 export interface EngineParams {
   currentAge: number;
@@ -124,8 +124,7 @@ export function buildFlows(p: EngineParams, steps: number): number[] {
         flow -= annualHomePayment(p);
       }
       if (yearsSincePurchase >= 0) {
-        const value = (p.homePrice ?? 0) * Math.pow(1 + (p.homeAppreciation ?? 3) / 100, yearsSincePurchase);
-        flow -= (value * (p.homeUpkeep ?? 1.5)) / 100;
+        flow -= (homeValueAt(p, yearsSincePurchase) * (p.homeUpkeep ?? 1.5)) / 100;
       }
     }
     flows[t] = flow;

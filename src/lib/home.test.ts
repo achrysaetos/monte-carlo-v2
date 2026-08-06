@@ -38,10 +38,17 @@ describe('homeSchedule', () => {
     };
     const steps = 35;
     const { homeValue, remainingLoan } = homeSchedule(p, steps);
-    expect(homeValue[0]).toBeCloseTo(450_000, 6);
-    expect(remainingLoan[0]).toBeCloseTo(360_000, 6);
+    expect(homeValue[0]).toBe(0);
+    expect(remainingLoan[0]).toBe(0);
+    const principal = 360_000;
+    const i = 0.065 / 12;
+    const monthly = annualHomePayment(p) / 12;
+    const balance =
+      principal * Math.pow(1 + i, 12) - monthly * ((Math.pow(1 + i, 12) - 1) / i);
+    expect(homeValue[1]).toBeCloseTo(450_000, 4);
+    expect(remainingLoan[1]).toBeCloseTo(balance, 4);
     expect(remainingLoan[steps - 1]).toBe(0);
-    expect(homeValue.every((v) => Math.abs(v - 450_000) < 1e-6)).toBe(true);
+    expect(homeValue.slice(1).every((v) => Math.abs(v - 450_000) < 1e-6)).toBe(true);
   });
 
   it('grows the home value by the appreciation rate', () => {
@@ -49,8 +56,9 @@ describe('homeSchedule', () => {
       ...base, buyHome: true, homeAge: 30, homePrice: 100_000, downPct: 20,
       homeRate: 0, homeTerm: 30, homeAppreciation: 3, homeUpkeep: 1.5,
     };
-    const { homeValue } = homeSchedule(p, 5);
-    expect(homeValue[4]).toBeCloseTo(100_000 * 1.03 ** 4, 4);
+    const { homeValue } = homeSchedule(p, 6);
+    expect(homeValue[0]).toBe(0);
+    expect(homeValue[5]).toBeCloseTo(100_000 * 1.03 ** 5, 4);
   });
 
   it('amortizes an already-owned home before the horizon start', () => {
@@ -80,9 +88,9 @@ describe('homeSchedule', () => {
       homeRate: 6.5, homeTerm: 30, homeAppreciation: 3, homeUpkeep: 1.5,
     };
     const { homeValue, remainingLoan } = homeSchedule(p, 4);
-    expect(homeValue[0]).toBe(0);
-    expect(remainingLoan[0]).toBe(0);
-    expect(homeValue[3]).toBeCloseTo(450_000, 4);
-    expect(remainingLoan[3]).toBeCloseTo(360_000, 4);
+    for (let t = 0; t < 4; t++) {
+      expect(homeValue[t]).toBe(0);
+      expect(remainingLoan[t]).toBe(0);
+    }
   });
 });
