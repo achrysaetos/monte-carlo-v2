@@ -123,4 +123,10 @@ describe('App', () => {
     });
     expect(screen.getByLabelText('Scenario')).toHaveValue('early-retire');
   });
+
+  it('shows narrative notes and the expected-balance table under the chart', async () => {
+    render(<App />);
+    expect(await screen.findByText(/You are 25 years old/)).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Expected balance by age' })).toBeInTheDocument();
+  });
 });

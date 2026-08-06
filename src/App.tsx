@@ -4,9 +4,13 @@ import FanChart from './components/FanChart';
 import Header from './components/Header';
 import ScenarioPicker from './components/ScenarioPicker';
 import SummaryCards from './components/SummaryCards';
+import Notes, { type NotesRow } from './components/Notes';
 import { useSimulation } from './hooks/useSimulation';
 import { MARKET_FIELDS } from './lib/fields';
 import { buildInflationFactors } from './lib/simulate';
+import { toUnit } from './lib/convert';
+import { formatMoney } from './lib/format';
+import { buildNarrative } from './lib/notes';
 import { cn } from './lib/cn';
 import { parseParams, serializeParams } from './lib/url';
 import { DEFAULT_PARAMS, type Params } from './lib/types';
@@ -59,6 +63,20 @@ export default function App() {
     [result, params.inflation],
   );
   const lastFactor = inflationFactors.at(-1) ?? 1;
+  const narrative = buildNarrative({
+    currentAge: params.currentAge,
+    initialBalance: params.initialBalance,
+    annualSaving: params.annualSaving,
+    annualSpending: params.annualSpending,
+  });
+  const noteRows: NotesRow[] = result
+    ? result.bands.map((band, i) => ({
+        age: band.age,
+        median: formatMoney(
+          toUnit([band.p50], [inflationFactors[i] ?? 1], params.display)[0],
+        ),
+      }))
+    : [];
 
   return (
     <div className="flex h-screen flex-col">
@@ -160,6 +178,9 @@ export default function App() {
                   Sample paths
                 </button>
                 <span className="ml-auto">Hover any age</span>
+              </div>
+              <div className="mt-6">
+                <Notes narrative={narrative} rows={noteRows} />
               </div>
             </>
           )}
