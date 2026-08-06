@@ -14,6 +14,7 @@ describe('Notes', () => {
         ]}
       />,
     );
+    expect(screen.getByRole('region', { name: 'Forecast notes' })).toBeInTheDocument();
     expect(screen.getByText(/You are 30 years old/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Projected portfolio at age…' })).toBeInTheDocument();
     const table = screen.getByRole('table', { name: 'Expected balance by age' });

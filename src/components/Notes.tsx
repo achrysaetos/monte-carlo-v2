@@ -10,7 +10,7 @@ export interface NotesProps {
 
 export default function Notes({ narrative, rows }: NotesProps) {
   return (
-    <section aria-labelledby="projection-heading" className="rounded-[18px] border border-hairline bg-card p-5 shadow-card">
+    <section aria-label="Forecast notes" className="rounded-[18px] border border-hairline bg-card p-5 shadow-card">
       <h2 id="projection-heading" className="text-[16px] font-semibold tracking-[-0.02em] text-ink">
         Projected portfolio at age…
       </h2>
