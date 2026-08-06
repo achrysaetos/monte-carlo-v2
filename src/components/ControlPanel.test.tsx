@@ -74,9 +74,10 @@ describe('home and retirement sections', () => {
     expect(screen.getByLabelText('Spend each year after slider')).toBeInTheDocument();
   });
 
-  it('shows the upkeep tooltip hint on the label when the home section is on', () => {
+  it('keeps the upkeep tooltip on the badge only, not the label', () => {
     render(<ControlPanel params={{ ...DEFAULT_PARAMS, buyHome: true }} onChange={() => {}} />);
     const hint = screen.getByTitle('Includes maintenance, property tax, and insurance');
-    expect(hint).toHaveTextContent('Upkeep');
+    expect(hint).toHaveTextContent('i');
+    expect(hint).not.toHaveTextContent('Upkeep');
   });
 });
