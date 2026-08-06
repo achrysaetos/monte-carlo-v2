@@ -124,25 +124,25 @@ describe('App', () => {
 
   it('applies a scenario to the plan fields', async () => {
     render(<App />);
-    fireEvent.change(await screen.findByLabelText('Scenario'), { target: { value: 'early-retire' } });
+    fireEvent.change(await screen.findByLabelText('Scenario'), { target: { value: 'invest-1m-at-30' } });
     await waitFor(() => {
       const q = new URLSearchParams(window.location.search);
       expect(q.get('age')).toBe('30');
       expect(q.get('horizon')).toBe('60');
       expect(q.get('bal')).toBe('1000000');
-      expect(q.get('spend')).toBe('40000');
+      expect(q.get('spend')).toBe('0');
     });
   });
 
   it('highlights the matching scenario on load from a URL', () => {
-    window.history.replaceState(null, '', '/?age=30&horizon=60&bal=1000000&spend=40000');
+    window.history.replaceState(null, '', '/?age=30&horizon=60&bal=1000000&spend=0');
     render(<App />);
-    expect(screen.getByLabelText('Scenario')).toHaveValue('early-retire');
+    expect(screen.getByLabelText('Scenario')).toHaveValue('invest-1m-at-30');
   });
 
   it('Reset restores the selected scenario and market defaults without changing the picker', async () => {
     render(<App />);
-    fireEvent.change(await screen.findByLabelText('Scenario'), { target: { value: 'early-retire' } });
+    fireEvent.change(await screen.findByLabelText('Scenario'), { target: { value: 'invest-1m-at-30' } });
     fireEvent.click(screen.getByRole('button', { name: 'Market' }));
     fireEvent.change(screen.getByLabelText('Volatility slider'), { target: { value: '20' } });
     fireEvent.click(screen.getByRole('button', { name: 'Simulation' }));
@@ -155,11 +155,11 @@ describe('App', () => {
       expect(q.get('age')).toBe('30');
       expect(q.get('horizon')).toBe('60');
       expect(q.get('bal')).toBe('1000000');
-      expect(q.get('spend')).toBe('40000');
+      expect(q.get('spend')).toBe('0');
       expect(q.get('vol')).toBe('15');
       expect(q.get('sims')).toBe('10000');
     });
-    expect(screen.getByLabelText('Scenario')).toHaveValue('early-retire');
+    expect(screen.getByLabelText('Scenario')).toHaveValue('invest-1m-at-30');
   });
 
   it('shows narrative notes and the expected-balance table under the chart', async () => {

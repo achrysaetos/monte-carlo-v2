@@ -44,7 +44,7 @@ test('loads, adjusts a slider, toggles units, and re-runs', async ({ page }) => 
     .poll(() => new URL(page.url()).searchParams.get('overlay'))
     .toBe('paths');
 
-  await page.getByLabel('Scenario').selectOption('early-retire');
+  await page.getByLabel('Scenario').selectOption('invest-1m-at-30');
   await expect
     .poll(() => new URL(page.url()).searchParams.get('bal'))
     .toBe('1000000');

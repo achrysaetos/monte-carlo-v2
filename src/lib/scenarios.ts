@@ -16,8 +16,6 @@ export const SCENARIOS: Scenario[] = [
   { id: 'leave-it', name: 'Invest $200k at 25', values: { currentAge: 25, endAge: 60, initialBalance: 200_000, annualSaving: 0, annualSpending: 0 } },
   { id: 'invest-1m-at-30', name: 'Invest $1M at 30', values: { currentAge: 30, endAge: 60, initialBalance: 1_000_000, annualSaving: 0, annualSpending: 0 } },
   { id: 'big-saver', name: 'Save $100k/yr at 22', values: { currentAge: 22, endAge: 60, initialBalance: 0, annualSaving: 100_000, annualSpending: 0 } },
-  { id: 'early-retire', name: 'Use $1 million at 30', values: { currentAge: 30, endAge: 60, initialBalance: 1_000_000, annualSaving: 0, annualSpending: 40_000 } },
-  { id: 'use-2m', name: 'Use $2 million at 30', values: { currentAge: 30, endAge: 60, initialBalance: 2_000_000, annualSaving: 0, annualSpending: 80_000 } },
 ];
 
 const PLAN_KEYS = PLAN_FIELDS.map((f) => f.key) as (keyof PlanValues)[];
