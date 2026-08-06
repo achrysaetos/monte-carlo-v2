@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMoney, formatPercent } from './format';
+import { formatMoney, formatPercent, formatRunOutProbability } from './format';
 
 describe('formatMoney', () => {
   it('compacts large amounts', () => {
@@ -18,4 +18,10 @@ describe('formatPercent', () => {
     expect(formatPercent(7)).toBe('7%');
     expect(formatPercent(15)).toBe('15%');
   });
+});
+
+it('formats the run-out probability using the summary rule', () => {
+  expect(formatRunOutProbability(0)).toBe('< 1%');
+  expect(formatRunOutProbability(0.0099)).toBe('< 1%');
+  expect(formatRunOutProbability(0.056)).toBe('6%');
 });

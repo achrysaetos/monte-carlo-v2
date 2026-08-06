@@ -12,3 +12,7 @@ export function formatMoney(n: number): string {
 export function formatPercent(n: number): string {
   return `${n}%`;
 }
+
+export function formatRunOutProbability(probability: number): string {
+  return probability < 0.01 ? '< 1%' : `${Math.round(probability * 100)}%`;
+}
