@@ -67,7 +67,7 @@ export const DEFAULT_PARAMS: Params = {
   simCount: 10000,
   seed: 42,
   display: 'nominal',
-  overlay: 'paths',
+  overlay: 'off',
   buyHome: false,
   homeAge: 35,
   homePrice: 1_000_000,

@@ -32,7 +32,7 @@ describe('url codec', () => {
     expect(p.currentAge).toBe(DEFAULT_PARAMS.currentAge);
     expect(p.initialBalance).toBe(DEFAULT_PARAMS.initialBalance);
     expect(p.display).toBe('nominal');
-    expect(p.overlay).toBe('paths');
+    expect(p.overlay).toBe('off');
     expect(p.endAge).toBe(88);
   });
 
@@ -121,14 +121,14 @@ describe('overlay codec', () => {
   it('maps legacy paths params onto overlay', () => {
     expect(parseParams('?paths=true', DEFAULT_PARAMS).overlay).toBe('paths');
     expect(parseParams('?paths=false', DEFAULT_PARAMS).overlay).toBe('off');
-    expect(parseParams('?paths=maybe', DEFAULT_PARAMS).overlay).toBe('paths');
+    expect(parseParams('?paths=maybe', DEFAULT_PARAMS).overlay).toBe('off');
   });
 
   it('prefers an explicit overlay over a legacy paths param', () => {
     expect(parseParams('?overlay=bench&paths=true', DEFAULT_PARAMS).overlay).toBe('bench');
   });
 
-  it('defaults to paths when neither is present', () => {
-    expect(parseParams('', DEFAULT_PARAMS).overlay).toBe('paths');
+  it('defaults to off when neither is present', () => {
+    expect(parseParams('', DEFAULT_PARAMS).overlay).toBe('off');
   });
 });
