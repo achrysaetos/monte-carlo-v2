@@ -27,15 +27,23 @@ describe('normalizeFieldValue', () => {
     expect(normalizeFieldValue(120, PLAN_FIELDS[0])).toBe(120);
   });
 
-  it('snaps money fields by 50k below 1M and by 100k above', () => {
+  it('snaps money fields by 10k below 1M and by 100k up to the 10M cap', () => {
     const start = PLAN_FIELDS[2]; // Start with
     const price = HOME_FIELDS[1]; // Home price
-    expect(normalizeFieldValue(123_456, start)).toBe(100_000);
+    expect(normalizeFieldValue(123_456, start)).toBe(120_000);
     expect(normalizeFieldValue(950_000, start)).toBe(950_000);
     expect(normalizeFieldValue(1_000_000, start)).toBe(1_000_000);
     expect(normalizeFieldValue(1_234_567, price)).toBe(1_200_000);
-    expect(normalizeFieldValue(1_050_000, price)).toBe(1_100_000);
     expect(normalizeFieldValue(9_950_000, price)).toBe(10_000_000);
+    expect(normalizeFieldValue(12_345_678, price)).toBe(10_000_000);
+    expect(normalizeFieldValue(150_000_000, price)).toBe(10_000_000);
+  });
+
+  it('steps the money sliders by tier', () => {
+    const price = HOME_FIELDS[1];
+    expect(price.sliderStep?.(500_000)).toBe(10_000);
+    expect(price.sliderStep?.(5_000_000)).toBe(100_000);
+    expect(price.sliderStep?.(10_000_000)).toBe(100_000);
   });
 });
 

@@ -9,12 +9,13 @@ export interface FieldDef {
   kind: 'money' | 'pct' | 'count' | 'age';
   hint?: string;
   snap?: (value: number) => number;
+  sliderStep?: (value: number) => number;
 }
 
 export const PLAN_FIELDS: FieldDef[] = [
   { key: 'currentAge', label: 'Your age', min: 0, max: 120, step: 1, kind: 'age' },
   { key: 'endAge', label: 'Forecast to', min: 0, max: 120, step: 1, kind: 'age' },
-  { key: 'initialBalance', label: 'Start with', min: 0, max: 10_000_000, step: 50_000, kind: 'money', snap: snapMoney },
+  { key: 'initialBalance', label: 'Start with', min: 0, max: 10_000_000, step: 1_000, kind: 'money', snap: snapMoney, sliderStep: moneySliderStep },
   { key: 'annualSaving', label: 'Save each year', min: 0, max: 1_000_000, step: 1000, kind: 'money' },
   { key: 'annualSpending', label: 'Spend each year', min: 0, max: 1_000_000, step: 1000, kind: 'money' },
 ];
@@ -27,7 +28,7 @@ export const MARKET_FIELDS: FieldDef[] = [
 
 export const HOME_FIELDS: FieldDef[] = [
   { key: 'homeAge', label: 'Buy at', min: 0, max: 120, step: 1, kind: 'age' },
-  { key: 'homePrice', label: 'Home price', min: 0, max: 10_000_000, step: 50_000, kind: 'money', snap: snapMoney },
+  { key: 'homePrice', label: 'Home price', min: 0, max: 10_000_000, step: 1_000, kind: 'money', snap: snapMoney, sliderStep: moneySliderStep },
   { key: 'downPct', label: 'Down payment', min: 0, max: 100, step: 1, kind: 'pct' },
   { key: 'homeRate', label: 'Interest rate', min: 0, max: 20, step: 0.25, kind: 'pct' },
   { key: 'homeTerm', label: 'Loan term', min: 1, max: 40, step: 1, kind: 'count' },
@@ -59,9 +60,19 @@ export const SEED_FIELD: FieldDef = {
   kind: 'count',
 };
 
+const MONEY_STEP_TIERS: readonly { max: number; step: number }[] = [
+  { max: 1_000_000, step: 10_000 },
+  { max: 10_000_000, step: 100_000 },
+];
+
+function moneySliderStep(value: number): number {
+  const tier = MONEY_STEP_TIERS.find((t) => value <= t.max);
+  return (tier ?? MONEY_STEP_TIERS[MONEY_STEP_TIERS.length - 1]).step;
+}
+
 function snapMoney(value: number): number {
-  if (value <= 1_000_000) return Math.round(value / 50_000) * 50_000;
-  return 1_000_000 + Math.round((value - 1_000_000) / 100_000) * 100_000;
+  const step = moneySliderStep(value);
+  return Math.round(value / step) * step;
 }
 
 export function clamp(value: number, min: number, max: number): number {

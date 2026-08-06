@@ -81,7 +81,7 @@ export default function ParamRow({ def, value, onChange }: ParamRowProps) {
         type="range"
         min={def.min}
         max={def.max}
-        step={def.step}
+        step={def.sliderStep ? def.sliderStep(value) : def.step}
         value={value}
         onChange={(e) => onChange(normalizeFieldValue(Number(e.target.value), def))}
         aria-label={`${def.label} slider`}
