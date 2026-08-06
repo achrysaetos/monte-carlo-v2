@@ -110,7 +110,7 @@ export default function App() {
             id="forecast-controls"
             aria-label="Forecast controls"
             className={cn(
-              'fixed inset-y-0 left-0 z-30 w-[292px] overflow-y-auto bg-card p-4 shadow-xl md:static md:z-auto md:block md:h-auto md:w-auto md:shrink-0 md:overflow-visible md:shadow-none xl:col-start-1 xl:row-start-1',
+              'fixed inset-y-0 left-0 z-30 w-[292px] overflow-y-auto bg-card shadow-xl md:static md:z-auto md:block md:h-auto md:w-auto md:shrink-0 md:overflow-visible md:shadow-none xl:col-start-1 xl:row-start-1',
               sidebarOpen ? 'block' : 'hidden md:block',
             )}
           >
