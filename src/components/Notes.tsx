@@ -1,7 +1,10 @@
+import { cn } from '../lib/cn';
+
 export interface NotesRow {
   age: number;
   netWorth: string;
   homeValue?: string;
+  ranOut?: boolean;
 }
 
 export interface NotesProps {
@@ -40,11 +43,23 @@ export default function Notes({ narrative, rows }: NotesProps) {
           <tbody>
             {rows.map((row) => (
               <tr key={row.age} className="border-b border-hairline/70 last:border-0">
-                <th scope="row" className="py-1 pl-3 pr-3 text-left font-medium text-ink">
+                <th
+                  scope="row"
+                  className={cn(
+                    'py-1 pl-3 pr-3 text-left font-medium',
+                    row.ranOut ? 'text-red-600' : 'text-ink',
+                  )}
+                >
                   {row.age}
                 </th>
-                <td className="py-1 pl-3 pr-3 tnum">{row.netWorth}</td>
-                {showHome && <td className="py-1 pl-3 pr-3 tnum">{row.homeValue ?? '—'}</td>}
+                <td className={cn('py-1 pl-3 pr-3 tnum', row.ranOut && 'text-red-600')}>
+                  {row.netWorth}
+                </td>
+                {showHome && (
+                  <td className={cn('py-1 pl-3 pr-3 tnum', row.ranOut && 'text-red-600')}>
+                    {row.homeValue ?? '—'}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

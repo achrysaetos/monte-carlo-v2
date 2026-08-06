@@ -82,6 +82,14 @@ export default function App() {
     retire: params.retire,
     retirementAge: params.retirementAge,
   });
+  const zeroCashIndex = useMemo(() => {
+    if (!result) return -1;
+    return result.bands.findIndex((b, t) => t >= 1 && b.p50 <= 0);
+  }, [result]);
+  const ranOutAge: number | null = useMemo(() => {
+    if (!result || zeroCashIndex === -1) return null;
+    return result.ages[zeroCashIndex];
+  }, [result, zeroCashIndex]);
   const noteRows: NotesRow[] = result
     ? result.bands.map((band, i) => ({
         age: band.age,
@@ -94,6 +102,7 @@ export default function App() {
                 toUnit([result.homeEquity[i]], [inflationFactors[i] ?? 1], params.display)[0],
               )
             : undefined,
+        ranOut: zeroCashIndex !== -1 && i >= zeroCashIndex,
       }))
     : [];
   const milestones: MilestoneRow[] = result
@@ -103,11 +112,6 @@ export default function App() {
         MILESTONE_TARGETS,
       ).map((age, i) => ({ label: formatMoney(MILESTONE_TARGETS[i]), age }))
     : [];
-  const ranOutAge: number | null = useMemo(() => {
-    if (!result) return null;
-    const i = result.bands.findIndex((b) => b.p50 <= 0);
-    return i === -1 ? null : result.ages[i];
-  }, [result]);
 
   return (
     <div className="min-h-screen bg-page px-3 py-3 sm:px-4 sm:py-4">

@@ -101,6 +101,12 @@ describe('App', () => {
     expect(await screen.findByText('You ran out of cash at age 26')).toBeInTheDocument();
   });
 
+  it('warns when starting with zero and cash stays at zero after the first year', async () => {
+    window.history.replaceState(null, '', '/?bal=0');
+    render(<App />);
+    expect(await screen.findByText('You ran out of cash at age 26')).toBeInTheDocument();
+  });
+
   it('applies a scenario to the plan fields', async () => {
     render(<App />);
     fireEvent.change(await screen.findByLabelText('Scenario'), { target: { value: 'early-retire' } });

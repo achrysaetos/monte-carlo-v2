@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import Notes from './Notes';
 
 describe('Notes', () => {
@@ -27,6 +27,25 @@ describe('Notes', () => {
     render(<Notes narrative="You are 25 years old. You have $200K." rows={[]} />);
     expect(screen.getByRole('table', { name: 'Net worth by age' })).toBeInTheDocument();
     expect(screen.getAllByRole('row')).toHaveLength(1); // header only
+  });
+
+  it('marks the rows at and after the run-out age in red', () => {
+    render(
+      <Notes
+        rows={[
+          { age: 30, netWorth: '$1M' },
+          { age: 31, netWorth: '$0', ranOut: true },
+          { age: 32, netWorth: '$0', ranOut: true },
+        ]}
+      />,
+    );
+    const row30 = screen.getByRole('row', { name: /30/ });
+    const row31 = screen.getByRole('row', { name: /31/ });
+    expect(row30.className).not.toContain('text-red-600');
+    expect(within(row31).getByRole('cell').className).toContain('text-red-600');
+    expect(within(screen.getByRole('row', { name: /32/ })).getByRole('cell').className).toContain(
+      'text-red-600',
+    );
   });
 });
 
