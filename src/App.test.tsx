@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import App from './App';
 
 const { mockSetOption } = vi.hoisted(() => ({ mockSetOption: vi.fn() }));
@@ -25,8 +25,11 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'At a glance' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Projected portfolio at age…' })).toBeInTheDocument();
     expect(screen.getByText('Monte Carlo Portfolio Simulation')).toBeInTheDocument();
-    expect(screen.getByText(/Net cash flow/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Net cash flow/ })).not.toBeInTheDocument();
+    const glance = screen.getByRole('heading', { name: 'At a glance' }).closest('section')!;
+    expect(within(glance).getByText('$1M')).toBeInTheDocument();
+    expect(within(glance).getByText('$2M')).toBeInTheDocument();
+    expect(within(glance).getByText('$5M')).toBeInTheDocument();
+    expect(within(glance).getByText('$10M')).toBeInTheDocument();
   });
 
   it('shows calculation status before the first result is ready', () => {

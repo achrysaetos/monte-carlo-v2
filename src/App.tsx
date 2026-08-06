@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import AtAGlance from './components/AtAGlance';
+import AtAGlance, { type MilestoneRow } from './components/AtAGlance';
 import ControlPanel from './components/ControlPanel';
 import ForecastChartCard from './components/ForecastChartCard';
 import Header from './components/Header';
@@ -10,8 +10,9 @@ import { useSimulation } from './hooks/useSimulation';
 import { MARKET_FIELDS } from './lib/fields';
 import { buildInflationFactors } from './lib/simulate';
 import { toUnit } from './lib/convert';
-import { formatMoney, formatRunOutProbability } from './lib/format';
-import { buildInsights, buildNarrative } from './lib/notes';
+import { formatMoney } from './lib/format';
+import { buildNarrative } from './lib/notes';
+import { findMilestoneAges, MILESTONE_TARGETS } from './lib/milestones';
 import { cn } from './lib/cn';
 import { parseParams, serializeParams } from './lib/url';
 import { DEFAULT_PARAMS, type Params } from './lib/types';
@@ -78,16 +79,12 @@ export default function App() {
         ),
       }))
     : [];
-  const insights = result
-    ? buildInsights({
-        runOutText: formatRunOutProbability(result.summary.runOutProbability),
-        medianText: formatMoney(
-          toUnit([result.summary.medianAtEnd], [lastFactor], params.display)[0],
-        ),
-        endAge: params.endAge,
-        annualSaving: params.annualSaving,
-        annualSpending: params.annualSpending,
-      })
+  const milestones: MilestoneRow[] = result
+    ? findMilestoneAges(
+        toUnit(result.bands.map((b) => b.p50), inflationFactors, params.display),
+        result.ages,
+        MILESTONE_TARGETS,
+      ).map((age, i) => ({ label: formatMoney(MILESTONE_TARGETS[i]), age }))
     : [];
 
   return (
@@ -144,7 +141,7 @@ export default function App() {
           </main>
           {result && (
             <div className="flex min-w-0 flex-col gap-4 xl:col-start-3 xl:row-start-1">
-              <AtAGlance narrative={narrative} insights={insights} />
+              <AtAGlance narrative={narrative} milestones={milestones} />
               <Notes rows={noteRows} />
             </div>
           )}
