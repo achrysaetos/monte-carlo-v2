@@ -16,8 +16,8 @@ describe('Notes', () => {
     );
     expect(screen.getByRole('region', { name: 'Forecast notes' })).toBeInTheDocument();
     expect(screen.getByText(/You are 30 years old/)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Projected portfolio at age…' })).toBeInTheDocument();
-    const table = screen.getByRole('table', { name: 'Expected balance by age' });
+    expect(screen.getByRole('heading', { name: 'Net worth by age' })).toBeInTheDocument();
+    const table = screen.getByRole('table', { name: 'Net worth by age' });
     expect(table).toBeInTheDocument();
     expect(screen.getByRole('row', { name: /31/ })).toBeInTheDocument();
     expect(screen.getByText('$1.2M')).toBeInTheDocument();
@@ -25,7 +25,7 @@ describe('Notes', () => {
 
   it('renders no table rows when rows is empty', () => {
     render(<Notes narrative="You are 25 years old. You have $200K." rows={[]} />);
-    expect(screen.getByRole('table', { name: 'Expected balance by age' })).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Net worth by age' })).toBeInTheDocument();
     expect(screen.getAllByRole('row')).toHaveLength(1); // header only
   });
 });

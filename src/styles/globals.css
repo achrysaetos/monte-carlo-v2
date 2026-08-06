@@ -74,3 +74,11 @@ select option {
   background-color: #ffffff;
   color: var(--color-ink);
 }
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

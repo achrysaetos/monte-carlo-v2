@@ -23,7 +23,7 @@ describe('App', () => {
     expect(screen.getByText('Chance of running out')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Portfolio value over time' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'At a glance' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Projected portfolio at age…' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Net worth by age' })).toBeInTheDocument();
     expect(screen.getByText('Monte Carlo Portfolio Simulation')).toBeInTheDocument();
     const glance = screen.getByRole('heading', { name: 'At a glance' }).closest('section')!;
     expect(within(glance).getByText('$1M')).toBeInTheDocument();
@@ -136,6 +136,6 @@ describe('App', () => {
   it('shows narrative notes and the expected-balance table under the chart', async () => {
     render(<App />);
     expect(await screen.findByText(/You are 25 years old/)).toBeInTheDocument();
-    expect(screen.getByRole('table', { name: 'Expected balance by age' })).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Net worth by age' })).toBeInTheDocument();
   });
 });
