@@ -151,36 +151,38 @@ export default function App() {
                 endAge={params.endAge}
                 display={params.display}
               />
-              <div className="mt-4">
-                <FanChart
-                  result={result}
-                  inflationFactors={inflationFactors}
-                  display={params.display}
-                  showPaths={params.showPaths}
-                />
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-2 px-1 text-[11.5px] text-muted">
-                <span className="flex items-center gap-1.5">
-                  <span className="inline-block h-1.5 w-5 rounded-full bg-accent/30" />
-                  90% of futures
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="inline-block h-[2px] w-5 bg-ink" />
-                  Median
-                </span>
-                <button
-                  type="button"
-                  aria-pressed={params.showPaths}
-                  onClick={() => patch({ showPaths: !params.showPaths })}
-                  className="flex items-center gap-1.5 text-muted hover:text-ink"
-                >
-                  <span className="inline-block h-[2px] w-5 bg-path/60" />
-                  Sample paths
-                </button>
-                <span className="ml-auto">Hover any age</span>
-              </div>
-              <div className="mt-6">
-                <Notes narrative={narrative} rows={noteRows} />
+              <div className="mt-4 flex flex-col gap-6 lg:flex-row">
+                <div className="min-w-0 flex-1">
+                  <FanChart
+                    result={result}
+                    inflationFactors={inflationFactors}
+                    display={params.display}
+                    showPaths={params.showPaths}
+                  />
+                  <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-2 px-1 text-[11.5px] text-muted">
+                    <span className="flex items-center gap-1.5">
+                      <span className="inline-block h-1.5 w-5 rounded-full bg-accent/30" />
+                      90% of futures
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="inline-block h-[2px] w-5 bg-ink" />
+                      Median
+                    </span>
+                    <button
+                      type="button"
+                      aria-pressed={params.showPaths}
+                      onClick={() => patch({ showPaths: !params.showPaths })}
+                      className="flex items-center gap-1.5 text-muted hover:text-ink"
+                    >
+                      <span className="inline-block h-[2px] w-5 bg-path/60" />
+                      Sample paths
+                    </button>
+                    <span className="ml-auto">Hover any age</span>
+                  </div>
+                </div>
+                <div className="lg:w-72 lg:shrink-0">
+                  <Notes narrative={narrative} rows={noteRows} />
+                </div>
               </div>
             </>
           )}

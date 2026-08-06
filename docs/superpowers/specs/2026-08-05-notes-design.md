@@ -48,7 +48,7 @@ Props: `{ narrative: string; ages: number[]; medians: number[] }` — receives t
 
 ### Wiring — `src/App.tsx`
 
-Render `<Notes>` in the main column under the chart + legend row, inside the `result`-ready branch (it doesn't render while loading/erroring). `App` computes: the narrative string via `buildNarrative(params)` and the per-age median strings via `bands[i].p50` → `toUnit` (display unit) → `formatMoney`.
+Render `<Notes>` inside the `result`-ready branch of the main column, **to the right of the chart** (chart + legend in the left column, notes in a fixed-width right column, stacking vertically below the chart on narrow screens via `lg:` breakpoints). `App` computes: the narrative string via `buildNarrative(params)` and the per-age median strings via `bands[i].p50` → `toUnit` (display unit) → `formatMoney`.
 
 ## What does not change
 
