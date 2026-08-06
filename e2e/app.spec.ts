@@ -15,6 +15,7 @@ test('loads, adjusts a slider, toggles units, and re-runs', async ({ page }) => 
   await expect(page.locator('canvas')).toBeVisible();
 
   // Range inputs can't be text-filled; drive the native value setter + event.
+  await page.getByRole('button', { name: 'Market' }).click();
   await page
     .getByLabel('Volatility slider')
     .evaluate((el) => {

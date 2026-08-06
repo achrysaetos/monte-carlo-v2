@@ -23,6 +23,7 @@ export default function App() {
   const [params, setParams] = useState<Params>(initialParams);
   const [scenarioId, setScenarioId] = useState(() => matchScenario(initialParams).id);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [openSection, setOpenSection] = useState('plan');
   const { result, error } = useSimulation(params);
 
   useEffect(() => {
@@ -62,6 +63,7 @@ export default function App() {
       simCount: DEFAULT_PARAMS.simCount,
     };
     patch(defaults);
+    setOpenSection('plan');
   }, [patch, scenarioId]);
 
   const invalid = params.endAge <= params.currentAge;
@@ -141,7 +143,12 @@ export default function App() {
                 <button type="button" aria-label="Close controls" onClick={() => setSidebarOpen(false)} className="rounded-md px-2 py-1 text-muted hover:text-ink">×</button>
               </div>
               <ScenarioPicker value={scenarioId} onSelect={applyScenario} onReset={resetPlan} />
-              <ControlPanel params={params} onChange={patch} />
+              <ControlPanel
+                params={params}
+                onChange={patch}
+                openSection={openSection}
+                onOpenSectionChange={setOpenSection}
+              />
               <p className="text-center text-[11px] text-faint">Seed: {params.seed}</p>
             </div>
           </aside>

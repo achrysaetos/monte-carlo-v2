@@ -48,6 +48,7 @@ describe('App', () => {
 
   it('updates the URL when a param changes', async () => {
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Market' }));
     fireEvent.change(await screen.findByLabelText('Volatility slider'), {
       target: { value: '20' },
     });
@@ -64,6 +65,7 @@ describe('App', () => {
 
   it('resets plan and market params but keeps the seed', async () => {
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Market' }));
     fireEvent.change(await screen.findByLabelText('Volatility slider'), {
       target: { value: '20' },
     });
@@ -128,7 +130,9 @@ describe('App', () => {
   it('Reset restores the selected scenario and market defaults without changing the picker', async () => {
     render(<App />);
     fireEvent.change(await screen.findByLabelText('Scenario'), { target: { value: 'early-retire' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Market' }));
     fireEvent.change(screen.getByLabelText('Volatility slider'), { target: { value: '20' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Simulation' }));
     fireEvent.change(screen.getByLabelText('Simulations slider'), { target: { value: '5000' } });
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
@@ -149,6 +153,15 @@ describe('App', () => {
     render(<App />);
     expect(await screen.findByText(/You are 25 years old/)).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Net worth by age' })).toBeInTheDocument();
+  });
+
+  it('Reset reopens the Plan section', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Market' }));
+    expect(screen.queryByLabelText('Your age slider')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(await screen.findByLabelText('Your age slider')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Volatility slider')).not.toBeInTheDocument();
   });
 
   it('reset restores home and retirement to defaults', async () => {
