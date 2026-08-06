@@ -1,20 +1,27 @@
 import FanChart from './FanChart';
-import type { SimulationResult, Unit } from '../lib/types';
+import { cn } from '../lib/cn';
+import type { Overlay, SimulationResult, Unit } from '../lib/types';
 
 export interface ForecastChartCardProps {
   result: SimulationResult;
   inflationFactors: number[];
   display: Unit;
-  showPaths: boolean;
-  onTogglePaths: () => void;
+  overlay: Overlay;
+  onOverlayChange: (overlay: Overlay) => void;
 }
+
+const OVERLAY_LABEL: Record<Overlay, string> = {
+  off: 'Off',
+  paths: 'Sample paths',
+  bench: 'Benchmark',
+};
 
 export default function ForecastChartCard({
   result,
   inflationFactors,
   display,
-  showPaths,
-  onTogglePaths,
+  overlay,
+  onOverlayChange,
 }: ForecastChartCardProps) {
   return (
     <section
@@ -37,14 +44,27 @@ export default function ForecastChartCard({
           <span className="flex items-center gap-1.5">
             <span className="inline-block h-[2px] w-5 bg-ink" />Median
           </span>
-          <button
-            type="button"
-            aria-pressed={showPaths}
-            onClick={onTogglePaths}
-            className="flex items-center gap-1.5 text-muted hover:text-ink"
-          >
-            <span className="inline-block h-[2px] w-5 bg-path/60" />Sample paths
-          </button>
+          <div className="flex gap-1 rounded-xl bg-page p-1 text-[12px] text-muted">
+            {(['off', 'paths', 'bench'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => onOverlayChange(mode)}
+                aria-pressed={overlay === mode}
+                className={cn(
+                  'rounded-lg px-2.5 py-1 font-medium transition-colors',
+                  overlay === mode ? 'bg-white text-accent shadow-sm' : 'hover:text-ink',
+                )}
+              >
+                {OVERLAY_LABEL[mode]}
+              </button>
+            ))}
+          </div>
+          {overlay === 'paths' && (
+            <span className="flex items-center gap-1.5">
+              <span className="inline-block h-[2px] w-5 bg-path/60" />Sample paths
+            </span>
+          )}
         </div>
       </div>
       <div className="mt-3">
@@ -52,7 +72,7 @@ export default function ForecastChartCard({
           result={result}
           inflationFactors={inflationFactors}
           display={display}
-          showPaths={showPaths}
+          overlay={overlay}
         />
       </div>
     </section>

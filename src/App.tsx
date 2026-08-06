@@ -149,8 +149,8 @@ export default function App() {
                     result={result}
                     inflationFactors={inflationFactors}
                     display={params.display}
-                    showPaths={params.showPaths}
-                    onTogglePaths={() => patch({ showPaths: !params.showPaths })}
+                    overlay={params.overlay}
+                    onOverlayChange={(overlay) => patch({ overlay })}
                   />
                 </div>
               </>

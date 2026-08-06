@@ -20,15 +20,16 @@ const result = {
 
 describe('ForecastChartCard', () => {
   it('renders the heading and legend', () => {
-    render(<ForecastChartCard result={result} inflationFactors={[1, 1.02]} display="nominal" showPaths onTogglePaths={() => {}} />);
+    render(<ForecastChartCard result={result} inflationFactors={[1, 1.02]} display="nominal" overlay="paths" onOverlayChange={() => {}} />);
     expect(screen.getByRole('heading', { name: 'Net worth over time' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Sample paths/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Sample paths' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Off' })).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('toggles the sample path visibility', () => {
-    const onTogglePaths = vi.fn();
-    render(<ForecastChartCard result={result} inflationFactors={[1, 1.02]} display="real" showPaths={false} onTogglePaths={onTogglePaths} />);
-    fireEvent.click(screen.getByRole('button', { name: /Sample paths/ }));
-    expect(onTogglePaths).toHaveBeenCalledOnce();
+  it('emits overlay changes', () => {
+    const onOverlayChange = vi.fn();
+    render(<ForecastChartCard result={result} inflationFactors={[1, 1.02]} display="real" overlay="off" onOverlayChange={onOverlayChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Benchmark' }));
+    expect(onOverlayChange).toHaveBeenCalledWith('bench');
   });
 });

@@ -8,7 +8,7 @@ import {
   SIM_FIELD,
   type FieldDef,
 } from './fields';
-import { DEFAULT_PARAMS, type Params, type Unit } from './types';
+import { DEFAULT_PARAMS, type Overlay, type Params, type Unit } from './types';
 
 const FIELDS: Record<string, FieldDef> = Object.fromEntries(
   [...PLAN_FIELDS, ...MARKET_FIELDS, SIM_FIELD, SEED_FIELD, ...HOME_FIELDS, ...RETIREMENT_FIELDS].map(
@@ -28,7 +28,7 @@ const KEY: Record<keyof Params, string> = {
   simCount: 'sims',
   seed: 'seed',
   display: 'unit',
-  showPaths: 'paths',
+  overlay: 'overlay',
   buyHome: 'home',
   homeAge: 'hage',
   homePrice: 'hprice',
@@ -64,9 +64,16 @@ export function parseParams(search: string, fallback: Params = DEFAULT_PARAMS): 
   };
   const unitRaw = q.get(KEY.display);
   const unit: Unit = unitRaw === 'real' || unitRaw === 'nominal' ? unitRaw : fallback.display;
-  const pathsRaw = q.get(KEY.showPaths);
-  const showPaths =
-    pathsRaw === 'true' ? true : pathsRaw === 'false' ? false : fallback.showPaths;
+  const overlayRaw = q.get(KEY.overlay);
+  const pathsRaw = q.get('paths'); // legacy param
+  const overlay: Overlay =
+    overlayRaw === 'off' || overlayRaw === 'paths' || overlayRaw === 'bench'
+      ? overlayRaw
+      : pathsRaw === 'true'
+        ? 'paths'
+        : pathsRaw === 'false'
+          ? 'off'
+          : fallback.overlay;
   const flag = (k: 'buyHome' | 'retire'): boolean => {
     const raw = q.get(KEY[k]);
     return raw === 'true' ? true : raw === 'false' ? false : fallback[k];
@@ -83,7 +90,7 @@ export function parseParams(search: string, fallback: Params = DEFAULT_PARAMS): 
     simCount: num('simCount'),
     seed: num('seed'),
     display: unit,
-    showPaths,
+    overlay,
     buyHome: flag('buyHome'),
     homeAge: num('homeAge'),
     homePrice: num('homePrice'),

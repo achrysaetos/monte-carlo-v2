@@ -2,7 +2,7 @@ import type { EChartsOption } from 'echarts';
 import { toUnit } from './convert';
 import { formatMoney } from './format';
 import { BAND_KEYS } from './percentiles';
-import type { BandPoint, Unit } from './types';
+import type { BandPoint, Overlay, Unit } from './types';
 
 export interface FanViewData {
   ages: number[];
@@ -10,7 +10,7 @@ export interface FanViewData {
   samplePaths: number[][];
   inflationFactors: number[];
   display: Unit;
-  showPaths: boolean;
+  overlay: Overlay;
 }
 
 const INK = '#0e0f13';
@@ -28,7 +28,7 @@ const BAND_OPACITY: Record<(typeof BAND_KEYS)[number], number> = {
 };
 
 export function buildFanOption(view: FanViewData): EChartsOption {
-  const { ages, bands, display, showPaths } = view;
+  const { ages, bands, display, overlay } = view;
   const at = (i: number, key: (typeof BAND_KEYS)[number]): number =>
     toUnit([bands[i][key]], [view.inflationFactors[i]], display)[0];
 
@@ -54,8 +54,9 @@ export function buildFanOption(view: FanViewData): EChartsOption {
     emphasis: { disabled: true },
   });
 
-  const sampleSeries = showPaths
-    ? view.samplePaths.map((row, idx) => ({
+  const sampleSeries =
+    overlay === 'paths'
+      ? view.samplePaths.map((row, idx) => ({
         name: `path ${idx}`,
         type: 'line' as const,
         data: toUnit(row, view.inflationFactors, display),

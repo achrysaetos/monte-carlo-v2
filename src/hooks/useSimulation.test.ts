@@ -44,7 +44,7 @@ describe('useSimulation', () => {
     });
     await waitFor(() => expect(result.current.result).toBeDefined());
     const before = result.current.result!.summary.medianAtEnd;
-    rerender({ ...DEFAULT_PARAMS, display: 'nominal', showPaths: false });
+    rerender({ ...DEFAULT_PARAMS, display: 'nominal', overlay: 'off' });
     await waitFor(() => expect(result.current.pending).toBe(false));
     expect(result.current.result!.summary.medianAtEnd).toBe(before);
   });

@@ -1,5 +1,7 @@
 export type Unit = 'real' | 'nominal';
 
+export type Overlay = 'off' | 'paths' | 'bench';
+
 export interface Params {
   currentAge: number;
   endAge: number;
@@ -12,7 +14,7 @@ export interface Params {
   simCount: number;
   seed: number;
   display: Unit;
-  showPaths: boolean;
+  overlay: Overlay;
   buyHome: boolean;
   homeAge: number;
   homePrice: number;
@@ -65,7 +67,7 @@ export const DEFAULT_PARAMS: Params = {
   simCount: 10000,
   seed: 42,
   display: 'nominal',
-  showPaths: true,
+  overlay: 'paths',
   buyHome: false,
   homeAge: 35,
   homePrice: 1_000_000,

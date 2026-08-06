@@ -30,12 +30,12 @@ describe('FanChart', () => {
   });
 
   it('renders a chart container with an aria label', () => {
-    render(<FanChart result={result} inflationFactors={[1, 1.1]} display="real" showPaths />);
+    render(<FanChart result={result} inflationFactors={[1, 1.1]} display="real" overlay="paths" />);
     expect(screen.getByRole('img', { name: 'Net worth fan chart' })).toBeInTheDocument();
   });
 
   it('passes an option to echarts on mount', async () => {
-    render(<FanChart result={result} inflationFactors={[1, 1.1]} display="real" showPaths />);
+    render(<FanChart result={result} inflationFactors={[1, 1.1]} display="real" overlay="paths" />);
     await act(async () => {
       await vi.dynamicImportSettled();
     });

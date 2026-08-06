@@ -13,7 +13,7 @@ const view = {
   ],
   inflationFactors: [1, 1.1],
   display: 'real' as const,
-  showPaths: true,
+  overlay: 'paths' as const,
 };
 
 describe('buildFanOption', () => {
@@ -35,8 +35,8 @@ describe('buildFanOption', () => {
     expect(median?.data).toEqual([300, 300]);
   });
 
-  it('drops sample path series when showPaths is false', () => {
-    const opt = buildFanOption({ ...view, showPaths: false }) as unknown as {
+  it('drops sample path series when overlay is off', () => {
+    const opt = buildFanOption({ ...view, overlay: 'off' }) as unknown as {
       series: { name?: string }[];
     };
     const paths = opt.series.filter((s) => s.name?.startsWith('path'));

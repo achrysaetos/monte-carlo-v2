@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo } from 'react';
 import { buildFanOption } from '../lib/buildFanOption';
-import type { SimulationResult, Unit } from '../lib/types';
+import type { Overlay, SimulationResult, Unit } from '../lib/types';
 
 const EChart = lazy(() => import('./EChart'));
 
@@ -8,10 +8,10 @@ export interface FanChartProps {
   result: SimulationResult;
   inflationFactors: number[];
   display: Unit;
-  showPaths: boolean;
+  overlay: Overlay;
 }
 
-export default function FanChart({ result, inflationFactors, display, showPaths }: FanChartProps) {
+export default function FanChart({ result, inflationFactors, display, overlay }: FanChartProps) {
   const option = useMemo(
     () =>
       buildFanOption({
@@ -20,9 +20,9 @@ export default function FanChart({ result, inflationFactors, display, showPaths 
         samplePaths: result.samplePaths,
         inflationFactors,
         display,
-        showPaths,
+        overlay,
       }),
-    [result, inflationFactors, display, showPaths],
+    [result, inflationFactors, display, overlay],
   );
   return (
     <>

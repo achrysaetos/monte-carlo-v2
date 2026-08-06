@@ -19,7 +19,7 @@ describe('url codec', () => {
       simCount: 20000,
       seed: 99,
       display: 'nominal',
-      showPaths: false,
+      overlay: 'off',
     };
     expect(parseParams(serializeParams(p))).toEqual(p);
   });
@@ -32,7 +32,7 @@ describe('url codec', () => {
     expect(p.currentAge).toBe(DEFAULT_PARAMS.currentAge);
     expect(p.initialBalance).toBe(DEFAULT_PARAMS.initialBalance);
     expect(p.display).toBe('nominal');
-    expect(p.showPaths).toBe(true);
+    expect(p.overlay).toBe('paths');
     expect(p.endAge).toBe(88);
   });
 
@@ -107,5 +107,28 @@ describe('home and retirement codec', () => {
   it('defaults the toggles to off when absent', () => {
     expect(parseParams('', DEFAULT_PARAMS).buyHome).toBe(false);
     expect(parseParams('', DEFAULT_PARAMS).retire).toBe(false);
+  });
+});
+
+describe('overlay codec', () => {
+  it('round-trips overlay values', () => {
+    for (const overlay of ['off', 'paths', 'bench'] as const) {
+      const p: Params = { ...DEFAULT_PARAMS, overlay };
+      expect(parseParams(serializeParams(p)).overlay).toBe(overlay);
+    }
+  });
+
+  it('maps legacy paths params onto overlay', () => {
+    expect(parseParams('?paths=true', DEFAULT_PARAMS).overlay).toBe('paths');
+    expect(parseParams('?paths=false', DEFAULT_PARAMS).overlay).toBe('off');
+    expect(parseParams('?paths=maybe', DEFAULT_PARAMS).overlay).toBe('paths');
+  });
+
+  it('prefers an explicit overlay over a legacy paths param', () => {
+    expect(parseParams('?overlay=bench&paths=true', DEFAULT_PARAMS).overlay).toBe('bench');
+  });
+
+  it('defaults to paths when neither is present', () => {
+    expect(parseParams('', DEFAULT_PARAMS).overlay).toBe('paths');
   });
 });
