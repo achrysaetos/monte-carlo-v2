@@ -23,6 +23,7 @@ export interface Params {
   homeUpkeep: number;
   retire: boolean;
   retirementAge: number;
+  retirementSaving: number;
   retirementSpending: number;
 }
 
@@ -66,14 +67,15 @@ export const DEFAULT_PARAMS: Params = {
   display: 'nominal',
   showPaths: true,
   buyHome: false,
-  homeAge: 30,
-  homePrice: 450000,
+  homeAge: 35,
+  homePrice: 1_000_000,
   downPct: 20,
   homeRate: 6.5,
   homeTerm: 30,
   homeAppreciation: 3,
-  homeUpkeep: 1.5,
+  homeUpkeep: 3,
   retire: false,
   retirementAge: 65,
+  retirementSaving: 0,
   retirementSpending: 60000,
 };

@@ -70,6 +70,14 @@ describe('home and retirement sections', () => {
     fireEvent.click(screen.getByLabelText('Retire'));
     rerender(<ControlPanel params={{ ...DEFAULT_PARAMS, retire: true }} onChange={() => {}} />);
     expect(screen.getByLabelText('Retire at slider')).toBeInTheDocument();
+    expect(screen.getByLabelText('Save each year after slider')).toBeInTheDocument();
     expect(screen.getByLabelText('Spend each year after slider')).toBeInTheDocument();
+  });
+
+  it('shows the upkeep tooltip hint when the home section is on', () => {
+    render(<ControlPanel params={{ ...DEFAULT_PARAMS, buyHome: true }} onChange={() => {}} />);
+    expect(
+      screen.getByTitle('Includes maintenance, property tax, and insurance'),
+    ).toBeInTheDocument();
   });
 });

@@ -105,6 +105,13 @@ describe('buildFlows', () => {
     expect(buildFlows(p, 3)).toEqual([-50_000, -50_000, -50_000]);
   });
 
+  it('nets retirement saving against retirement spending after retirement', () => {
+    const p = { ...base, retire: true, retirementAge: 35, retirementSaving: 20_000, retirementSpending: 60_000 };
+    const flows = buildFlows(p, 10);
+    expect(flows.slice(0, 5)).toEqual([200, 200, 200, 200, 200]);
+    expect(flows.slice(5)).toEqual([-40_000, -40_000, -40_000, -40_000, -40_000]);
+  });
+
   it('takes the down payment exactly once at the purchase age', () => {
     const p = { ...base, annualSaving: 0, annualSpending: 0, ...homeBase };
     const flows = buildFlows(p, 6); // ages 30..35
@@ -163,6 +170,7 @@ describe('simulate with home and retirement', () => {
     expect(() => simulate({ ...base, ...validHome, homeTerm: 0 })).toThrow(/homeTerm/);
     expect(() => simulate({ ...base, ...validHome, downPct: 101 })).toThrow(/downPct/);
     expect(() => simulate({ ...base, retire: true, retirementAge: 40, retirementSpending: -1 })).toThrow(/retirementSpending/);
+    expect(() => simulate({ ...base, retire: true, retirementAge: 40, retirementSaving: -1 })).toThrow(/retirementSaving/);
     expect(() => simulate({ ...base, retire: true, retirementAge: 60.5 })).toThrow(/integer/);
   });
 });

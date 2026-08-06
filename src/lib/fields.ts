@@ -7,6 +7,7 @@ export interface FieldDef {
   max: number;
   step: number;
   kind: 'money' | 'pct' | 'count' | 'age';
+  hint?: string;
 }
 
 export const PLAN_FIELDS: FieldDef[] = [
@@ -30,11 +31,12 @@ export const HOME_FIELDS: FieldDef[] = [
   { key: 'homeRate', label: 'Interest rate', min: 0, max: 20, step: 0.25, kind: 'pct' },
   { key: 'homeTerm', label: 'Loan term', min: 1, max: 40, step: 1, kind: 'count' },
   { key: 'homeAppreciation', label: 'Appreciation', min: -5, max: 15, step: 0.5, kind: 'pct' },
-  { key: 'homeUpkeep', label: 'Upkeep', min: 0, max: 10, step: 0.1, kind: 'pct' },
+  { key: 'homeUpkeep', label: 'Upkeep', min: 0, max: 10, step: 0.1, kind: 'pct', hint: 'Includes maintenance, property tax, and insurance' },
 ];
 
 export const RETIREMENT_FIELDS: FieldDef[] = [
   { key: 'retirementAge', label: 'Retire at', min: 1, max: 120, step: 1, kind: 'age' },
+  { key: 'retirementSaving', label: 'Save each year after', min: 0, max: 1_000_000, step: 1000, kind: 'money' },
   { key: 'retirementSpending', label: 'Spend each year after', min: 0, max: 1_000_000, step: 1000, kind: 'money' },
 ];
 

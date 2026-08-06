@@ -148,7 +148,7 @@ describe('App', () => {
       const q = new URLSearchParams(window.location.search);
       expect(q.get('home')).toBe('false');
       expect(q.get('retire')).toBe('false');
-      expect(q.get('hprice')).toBe('450000');
+      expect(q.get('hprice')).toBe('1000000');
     });
   });
 });

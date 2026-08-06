@@ -43,6 +43,7 @@ export function useSimulation(params: Params, debounceMs = 150): SimulationState
       homeUpkeep: params.homeUpkeep,
       retire: params.retire,
       retirementAge: params.retirementAge,
+      retirementSaving: params.retirementSaving,
       retirementSpending: params.retirementSpending,
     }),
     [
@@ -65,6 +66,7 @@ export function useSimulation(params: Params, debounceMs = 150): SimulationState
       params.homeUpkeep,
       params.retire,
       params.retirementAge,
+      params.retirementSaving,
       params.retirementSpending,
     ],
   );

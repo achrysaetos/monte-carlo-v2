@@ -62,6 +62,18 @@ describe('useSimulation', () => {
     expect(result.current.result).toBe(firstResult);
   });
 
+  it('recomputes when a retirement saving changes', async () => {
+    const { result, rerender } = renderHook((p) => useSimulation(p, 10), {
+      initialProps: { ...DEFAULT_PARAMS, retire: true, retirementAge: 26, retirementSpending: 20_000 },
+    });
+    await waitFor(() => expect(result.current.result).toBeDefined());
+    const firstMedian = result.current.result!.summary.medianAtEnd;
+    rerender({ ...DEFAULT_PARAMS, retire: true, retirementAge: 26, retirementSpending: 20_000, retirementSaving: 30_000 });
+    await waitFor(() =>
+      expect(result.current.result!.summary.medianAtEnd).not.toBe(firstMedian),
+    );
+  });
+
   it('surfaces simulation failures instead of throwing from the timer', async () => {
     const { result } = renderHook((p) => useSimulation(p, 10), {
       initialProps: { ...DEFAULT_PARAMS, endAge: 31.5 },

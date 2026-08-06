@@ -21,6 +21,7 @@ export interface EngineParams {
   homeUpkeep?: number;
   retire?: boolean;
   retirementAge?: number;
+  retirementSaving?: number;
   retirementSpending?: number;
 }
 
@@ -102,8 +103,11 @@ function assertEngineParams(p: EngineParams, steps: number): void {
     if (!Number.isInteger(p.retirementAge) || p.retirementAge! < MIN_CURRENT_AGE || p.retirementAge! > MAX_AGE) {
       throw new Error(`retirementAge must be an integer within ${MIN_CURRENT_AGE}–${MAX_AGE}`);
     }
-    if (!Number.isFinite(p.retirementSpending) || p.retirementSpending! < 0) {
+    if (p.retirementSpending !== undefined && (!Number.isFinite(p.retirementSpending) || p.retirementSpending < 0)) {
       throw new Error('retirementSpending must be finite and non-negative');
+    }
+    if (p.retirementSaving !== undefined && (!Number.isFinite(p.retirementSaving) || p.retirementSaving < 0)) {
+      throw new Error('retirementSaving must be finite and non-negative');
     }
   }
 }
@@ -113,7 +117,9 @@ export function buildFlows(p: EngineParams, steps: number): number[] {
   for (let t = 0; t < steps; t++) {
     const age = p.currentAge + t;
     const retired = p.retire === true && p.retirementAge !== undefined && age >= p.retirementAge;
-    let flow = retired ? -(p.retirementSpending ?? 0) : p.annualSaving - p.annualSpending;
+    let flow = retired
+      ? (p.retirementSaving ?? 0) - (p.retirementSpending ?? 0)
+      : p.annualSaving - p.annualSpending;
     if (p.buyHome === true && p.homeAge !== undefined && age >= p.homeAge) {
       const purchaseStep = p.homeAge - p.currentAge;
       const yearsSincePurchase = t - purchaseStep;

@@ -24,7 +24,9 @@ describe('home and retirement fields', () => {
     expect(HOME_FIELDS.map((f) => f.key)).toEqual([
       'homeAge', 'homePrice', 'downPct', 'homeRate', 'homeTerm', 'homeAppreciation', 'homeUpkeep',
     ]);
-    expect(RETIREMENT_FIELDS.map((f) => f.key)).toEqual(['retirementAge', 'retirementSpending']);
+    expect(RETIREMENT_FIELDS.map((f) => f.key)).toEqual([
+      'retirementAge', 'retirementSaving', 'retirementSpending',
+    ]);
     for (const f of [...HOME_FIELDS, ...RETIREMENT_FIELDS]) {
       expect(f.min).toBeLessThan(f.max);
       expect(f.step).toBeGreaterThan(0);
@@ -39,9 +41,10 @@ describe('home and retirement fields', () => {
   });
 
   it('keeps the spec defaults within bounds', () => {
-    expect(normalizeFieldValue(DEFAULT_PARAMS.homePrice, HOME_FIELDS[1])).toBe(450_000);
+    expect(normalizeFieldValue(DEFAULT_PARAMS.homePrice, HOME_FIELDS[1])).toBe(1_000_000);
     expect(normalizeFieldValue(DEFAULT_PARAMS.homeRate, HOME_FIELDS[3])).toBe(6.5);
-    expect(normalizeFieldValue(DEFAULT_PARAMS.homeUpkeep, HOME_FIELDS[6])).toBe(1.5);
-    expect(normalizeFieldValue(DEFAULT_PARAMS.retirementSpending, RETIREMENT_FIELDS[1])).toBe(60_000);
+    expect(normalizeFieldValue(DEFAULT_PARAMS.homeUpkeep, HOME_FIELDS[6])).toBe(3);
+    expect(normalizeFieldValue(DEFAULT_PARAMS.retirementSaving, RETIREMENT_FIELDS[1])).toBe(0);
+    expect(normalizeFieldValue(DEFAULT_PARAMS.retirementSpending, RETIREMENT_FIELDS[2])).toBe(60_000);
   });
 });

@@ -82,6 +82,7 @@ describe('home and retirement codec', () => {
       homeUpkeep: 2,
       retire: true,
       retirementAge: 62,
+      retirementSaving: 25_000,
       retirementSpending: 70_000,
     };
     expect(parseParams(serializeParams(p))).toEqual(p);
@@ -89,7 +90,7 @@ describe('home and retirement codec', () => {
 
   it('clamps and snaps new fields and parses toggles leniently', () => {
     const p = parseParams(
-      '?home=true&hprice=1e12&hdown=150&happr=-50&hupk=99&retire=maybe&retage=999&retspend=2e7',
+      '?home=true&hprice=1e12&hdown=150&happr=-50&hupk=99&retire=maybe&retage=999&retsave=2e7&retspend=2e7',
       DEFAULT_PARAMS,
     );
     expect(p.buyHome).toBe(true);
@@ -99,6 +100,7 @@ describe('home and retirement codec', () => {
     expect(p.homeUpkeep).toBe(10);
     expect(p.retire).toBe(false);
     expect(p.retirementAge).toBe(120);
+    expect(p.retirementSaving).toBe(1_000_000);
     expect(p.retirementSpending).toBe(1_000_000);
   });
 

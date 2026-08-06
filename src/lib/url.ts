@@ -39,6 +39,7 @@ const KEY: Record<keyof Params, string> = {
   homeUpkeep: 'hupk',
   retire: 'retire',
   retirementAge: 'retage',
+  retirementSaving: 'retsave',
   retirementSpending: 'retspend',
 };
 
@@ -93,6 +94,7 @@ export function parseParams(search: string, fallback: Params = DEFAULT_PARAMS): 
     homeUpkeep: num('homeUpkeep'),
     retire: flag('retire'),
     retirementAge: num('retirementAge'),
+    retirementSaving: num('retirementSaving'),
     retirementSpending: num('retirementSpending'),
   };
 }

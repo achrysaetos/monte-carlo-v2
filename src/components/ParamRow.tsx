@@ -41,7 +41,18 @@ export default function ParamRow({ def, value, onChange }: ParamRowProps) {
   return (
     <div className="mb-3">
       <div className="flex items-baseline justify-between">
-        <span className="text-[12px] font-medium text-muted">{def.label}</span>
+        <span className="text-[12px] font-medium text-muted">
+          {def.label}
+          {def.hint && (
+            <span
+              aria-hidden="true"
+              title={def.hint}
+              className="ml-1 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-faint/20 text-[9px] font-bold text-faint"
+            >
+              i
+            </span>
+          )}
+        </span>
         {editing ? (
           <input
             autoFocus

@@ -27,15 +27,16 @@ New `Params` fields (all in `DEFAULT_PARAMS`):
 | Field | Default | Range | Step | Kind | URL key |
 |---|---|---|---|---|---|
 | `buyHome` | false | — | — | toggle | `home` |
-| `homeAge` | 30 | 1–120 | 1 | age | `hage` |
-| `homePrice` | 450_000 | 0–10M | 1000 | money | `hprice` |
+| `homeAge` | 35 | 1–120 | 1 | age | `hage` |
+| `homePrice` | 1_000_000 | 0–10M | 1000 | money | `hprice` |
 | `downPct` | 20 | 0–100 | 1 | pct | `hdown` |
 | `homeRate` | 6.5 | 0–20 | 0.25 | pct | `hrate` |
 | `homeTerm` | 30 | 1–40 | 1 | count | `hterm` |
 | `homeAppreciation` | 3 | −5–15 | 0.5 | pct | `happr` |
-| `homeUpkeep` | 1.5 | 0–10 | 0.1 | pct | `hupk` |
+| `homeUpkeep` | 3 | 0–10 | 0.1 | pct | `hupk` |
 | `retire` | false | — | — | toggle | `retire` |
 | `retirementAge` | 65 | 1–120 | 1 | age | `retage` |
+| `retirementSaving` | 0 | 0–1M | 1000 | money | `retsave` |
 | `retirementSpending` | 60_000 | 0–1M | 1000 | money | `retspend` |
 
 Keys avoid colliding with the existing `ret` (expected return). Toggles serialize as `true`/`false`, parsed leniently (anything else → fallback).
@@ -48,7 +49,7 @@ Keys avoid colliding with the existing `ret` (expected return). Toggles serializ
 
 Per-step (t is the 0-based step; `age = currentAge + t`):
 
-- **Base**: `retire` on and `age ≥ retirementAge` → `−retirementSpending`; else `annualSaving − annualSpending`.
+- **Base**: `retire` on and `age ≥ retirementAge` → `retirementSaving − retirementSpending` (net, both nominal; saving defaults to 0); else `annualSaving − annualSpending`.
 - **Home** (when `buyHome` on and `age ≥ homeAge` and `age ≤ endAge`):
   - One-time `−price × downPct/100` at the step where `age = homeAge`.
   - `−annualPayment` (constant nominal, below) each step after purchase until the loan is paid off.
