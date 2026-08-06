@@ -63,3 +63,8 @@ input[type='range']::-moz-range-thumb {
   background: var(--color-accent);
   box-shadow: 0 1px 5px rgba(90, 82, 224, 0.32);
 }
+
+select option {
+  background-color: #ffffff;
+  color: var(--color-ink);
+}
