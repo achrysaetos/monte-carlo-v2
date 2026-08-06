@@ -4,7 +4,8 @@ export interface NotesRow {
   age: number;
   netWorth: string;
   homeValue?: string;
-  ranOut?: boolean;
+  down?: boolean;
+  zero?: boolean;
 }
 
 export interface NotesProps {
@@ -47,16 +48,16 @@ export default function Notes({ narrative, rows }: NotesProps) {
                   scope="row"
                   className={cn(
                     'py-1 pl-3 pr-3 text-left font-medium',
-                    row.ranOut ? 'text-red-600' : 'text-ink',
+                    row.zero ? 'text-faint' : row.down ? 'text-red-600' : 'text-ink',
                   )}
                 >
                   {row.age}
                 </th>
-                <td className={cn('py-1 pl-3 pr-3 tnum', row.ranOut && 'text-red-600')}>
+                <td className={cn('py-1 pl-3 pr-3 tnum', row.zero ? 'text-faint' : row.down && 'text-red-600')}>
                   {row.netWorth}
                 </td>
                 {showHome && (
-                  <td className={cn('py-1 pl-3 pr-3 tnum', row.ranOut && 'text-red-600')}>
+                  <td className={cn('py-1 pl-3 pr-3 tnum', row.zero ? 'text-faint' : row.down && 'text-red-600')}>
                     {row.homeValue ?? '—'}
                   </td>
                 )}

@@ -29,22 +29,43 @@ describe('Notes', () => {
     expect(screen.getAllByRole('row')).toHaveLength(1); // header only
   });
 
-  it('marks the rows at and after the run-out age in red', () => {
+  it('marks rows below the running peak in red', () => {
     render(
       <Notes
         rows={[
           { age: 30, netWorth: '$1M' },
-          { age: 31, netWorth: '$0', ranOut: true },
-          { age: 32, netWorth: '$0', ranOut: true },
+          { age: 31, netWorth: '$900K', down: true },
+          { age: 32, netWorth: '$1.1M' },
+          { age: 33, netWorth: '$1.05M', down: true },
         ]}
       />,
     );
-    const row30 = screen.getByRole('row', { name: /30/ });
-    const row31 = screen.getByRole('row', { name: /31/ });
-    expect(row30.className).not.toContain('text-red-600');
-    expect(within(row31).getByRole('cell').className).toContain('text-red-600');
-    expect(within(screen.getByRole('row', { name: /32/ })).getByRole('cell').className).toContain(
+    expect(within(screen.getByRole('row', { name: /31/ })).getByRole('cell').className).toContain(
       'text-red-600',
+    );
+    expect(within(screen.getByRole('row', { name: /32/ })).getByRole('cell').className).not.toContain(
+      'text-red-600',
+    );
+    expect(within(screen.getByRole('row', { name: /33/ })).getByRole('cell').className).toContain(
+      'text-red-600',
+    );
+  });
+
+  it('fades rows once cash reaches zero', () => {
+    render(
+      <Notes
+        rows={[
+          { age: 30, netWorth: '$100K' },
+          { age: 31, netWorth: '$0', zero: true },
+          { age: 32, netWorth: '$0', zero: true },
+        ]}
+      />,
+    );
+    expect(within(screen.getByRole('row', { name: /30/ })).getByRole('cell').className).not.toContain(
+      'text-faint',
+    );
+    expect(within(screen.getByRole('row', { name: /31/ })).getByRole('cell').className).toContain(
+      'text-faint',
     );
   });
 });

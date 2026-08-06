@@ -97,6 +97,19 @@ describe('App', () => {
     expect(await screen.findByText('Set your forecast horizon')).toBeInTheDocument();
   });
 
+  it('marks declining rows red and zero rows faded in the table', async () => {
+    // With 0 volatility the median is deterministic: it declines from the
+    // $1M start and reaches zero at age 36.
+    window.history.replaceState(null, '', '/?bal=1000000&spend=120000&ret=5&vol=0');
+    render(<App />);
+    await screen.findByText('Median at 60');
+    const cellOf = (age: number) =>
+      within(screen.getByRole('row', { name: new RegExp(`^${age} `) })).getByRole('cell');
+    expect(cellOf(25).className).not.toContain('text-red-600');
+    expect(cellOf(31).className).toContain('text-red-600');
+    expect(cellOf(40).className).toContain('text-faint');
+  });
+
   it('warns when the median net worth runs out of cash', async () => {
     window.history.replaceState(null, '', '/?bal=100000&spend=1000000');
     render(<App />);

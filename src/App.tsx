@@ -92,20 +92,27 @@ export default function App() {
     if (!result || zeroCashIndex === -1) return null;
     return result.ages[zeroCashIndex];
   }, [result, zeroCashIndex]);
+  let peak = 0;
   const noteRows: NotesRow[] = result
-    ? result.bands.map((band, i) => ({
-        age: band.age,
-        netWorth: formatMoney(
-          toUnit([band.p50], [inflationFactors[i] ?? 1], params.display)[0],
-        ),
-        homeValue:
-          result.homeEquity.length > 0
-            ? formatMoney(
-                toUnit([result.homeEquity[i]], [inflationFactors[i] ?? 1], params.display)[0],
-              )
-            : undefined,
-        ranOut: zeroCashIndex !== -1 && i >= zeroCashIndex,
-      }))
+    ? result.bands.map((band, i) => {
+        const value = band.p50;
+        const row: NotesRow = {
+          age: band.age,
+          netWorth: formatMoney(
+            toUnit([value], [inflationFactors[i] ?? 1], params.display)[0],
+          ),
+          homeValue:
+            result.homeEquity.length > 0
+              ? formatMoney(
+                  toUnit([result.homeEquity[i]], [inflationFactors[i] ?? 1], params.display)[0],
+                )
+              : undefined,
+          down: value > 0 && value < peak,
+          zero: value <= 0,
+        };
+        if (value > peak) peak = value;
+        return row;
+      })
     : [];
   const milestones: MilestoneRow[] = result
     ? findMilestoneAges(
