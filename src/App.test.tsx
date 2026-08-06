@@ -109,8 +109,8 @@ describe('App', () => {
     await screen.findByText('Median at 60');
     expect(screen.queryByText('Updated.')).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Volatility slider'), { target: { value: '20' } });
-    expect(screen.getByText('Updating forecast…')).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByText('Updating forecast…')).not.toBeInTheDocument());
+    expect(screen.getByText('Updating…')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('Updating…')).not.toBeInTheDocument());
   });
 
   it('Reset restores the selected scenario and market defaults without changing the picker', async () => {
