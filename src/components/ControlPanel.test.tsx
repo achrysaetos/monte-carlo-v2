@@ -100,14 +100,14 @@ describe('home and retirement sections', () => {
   it('shows a note in an expanded Home section when the toggle is off', () => {
     render(<PanelHarness />);
     fireEvent.click(screen.getByRole('button', { name: 'Home' }));
-    expect(screen.getByText('Turn on "Own a home" to configure.')).toBeInTheDocument();
+    expect(screen.getByText('No home owned.')).toBeInTheDocument();
     expect(screen.queryByLabelText('Home price slider')).not.toBeInTheDocument();
   });
 
   it('shows a note in an expanded Retirement section when the toggle is off', () => {
     render(<PanelHarness />);
     fireEvent.click(screen.getByRole('button', { name: 'Retirement' }));
-    expect(screen.getByText('Turn on "Retire" to configure.')).toBeInTheDocument();
+    expect(screen.getByText('No retirement planned.')).toBeInTheDocument();
     expect(screen.queryByLabelText('Retire at slider')).not.toBeInTheDocument();
   });
 
@@ -115,9 +115,9 @@ describe('home and retirement sections', () => {
     const { rerender } = render(<PanelHarness params={{ ...DEFAULT_PARAMS, buyHome: true }} />);
     fireEvent.click(screen.getByRole('button', { name: 'Home' }));
     expect(screen.getByLabelText('Home price slider')).toBeInTheDocument();
-    expect(screen.queryByText(/Turn on/)).not.toBeInTheDocument();
+    expect(screen.queryByText('No home owned.')).not.toBeInTheDocument();
     rerender(<PanelHarness />);
-    expect(screen.getByText('Turn on "Own a home" to configure.')).toBeInTheDocument();
+    expect(screen.getByText('No home owned.')).toBeInTheDocument();
   });
 
   it('reveals fields when toggled on, expanding the section, and emits patches', () => {

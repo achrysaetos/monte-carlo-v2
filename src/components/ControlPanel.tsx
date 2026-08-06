@@ -118,7 +118,7 @@ export default function ControlPanel({
         {params.buyHome ? (
           HOME_FIELDS.map(row)
         ) : (
-          <p className="text-[11px] text-faint">Turn on "Own a home" to configure.</p>
+          <p className="text-[11px] text-faint">No home owned.</p>
         )}
       </Section>
       <Section
@@ -140,7 +140,7 @@ export default function ControlPanel({
         {params.retire ? (
           RETIREMENT_FIELDS.map(row)
         ) : (
-          <p className="text-[11px] text-faint">Turn on "Retire" to configure.</p>
+          <p className="text-[11px] text-faint">No retirement planned.</p>
         )}
       </Section>
       <Section id="simulation" title="Simulation" open={openSection === 'simulation'} onToggle={() => onOpenSectionChange('simulation')}>
