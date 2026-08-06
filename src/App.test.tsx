@@ -104,12 +104,14 @@ describe('App', () => {
     expect(screen.getByLabelText('Scenario')).toHaveValue('early-retire');
   });
 
-  it('replaces the hover hint with an updating status while recomputing', async () => {
+  it('shows the forecast status in the legend hint slot', async () => {
     render(<App />);
     await screen.findByText('Median at 60');
+    expect(screen.getByText('Updated.')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Volatility slider'), { target: { value: '20' } });
     expect(screen.getByText('Updating forecast…')).toBeInTheDocument();
-    expect(screen.queryByText('Hover any age')).not.toBeInTheDocument();
+    expect(screen.queryByText('Updated.')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Updated.')).toBeInTheDocument());
   });
 
   it('Reset restores the selected scenario and market defaults without changing the picker', async () => {

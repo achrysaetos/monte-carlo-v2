@@ -14,10 +14,16 @@ describe('buildNarrative', () => {
     ).toBe('You are 22 years old. You have $0. You save $100K each year.');
   });
 
-  it('mentions both when saving and spending are set', () => {
+  it('uses the net difference when saving exceeds spending', () => {
     expect(
       buildNarrative({ currentAge: 35, initialBalance: 500_000, annualSaving: 60_000, annualSpending: 40_000 }),
-    ).toBe('You are 35 years old. You have $500K. You save $60K and spend $40K each year.');
+    ).toBe('You are 35 years old. You have $500K. You save $20K each year.');
+  });
+
+  it('uses the net difference when spending exceeds saving', () => {
+    expect(
+      buildNarrative({ currentAge: 35, initialBalance: 500_000, annualSaving: 40_000, annualSpending: 60_000 }),
+    ).toBe('You are 35 years old. You have $500K. You spend $20K each year.');
   });
 
   it('says neither is saved nor spent when both are zero', () => {

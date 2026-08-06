@@ -18,10 +18,9 @@ Add a responsive notes section under the main chart explaining, in plain languag
 
 For `currentAge`, `initialBalance`, `annualSaving`, `annualSpending`:
 
-- Spend only (`spending > 0`, `saving = 0`): "You are {age}. You have {balance}. You spend {spend} each year."
-- Save only (`saving > 0`, `spending = 0`): "You are {age}. You have {balance}. You save {save} each year."
-- Both nonzero: "You are {age}. You have {balance}. You save {save} and spend {spend} each year."
-- Neither: "You are {age}. You have {balance}. You don't save or spend each year."
+- Net saving (`saving − spending > 0`): "You are {age}. You have {balance}. You save {net} each year."
+- Net spending (`spending − saving > 0`): "You are {age}. You have {balance}. You spend {net} each year."
+- No net flow: "You are {age}. You have {balance}. You don't save or spend each year."
 
 Amounts formatted with the existing `formatMoney` (compact: $1M, $250K). The narrative uses today-dollar values, so no unit conversion applies (only future table values need it).
 
