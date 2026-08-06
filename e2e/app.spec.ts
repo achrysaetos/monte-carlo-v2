@@ -32,6 +32,17 @@ test('loads, adjusts a slider, toggles units, and re-runs', async ({ page }) => 
   await page.getByRole('button', { name: 'Real $' }).click();
   await expect(page.getByRole('button', { name: 'Real $' })).toHaveAttribute('aria-pressed', 'true');
 
+  await page.getByRole('button', { name: 'Benchmark' }).click();
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get('overlay'))
+    .toBe('bench');
+  await expect(page.getByText('U.S. top 10% (2022)')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sample paths' }).click();
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get('overlay'))
+    .toBe('paths');
+
   await page.getByLabel('Scenario').selectOption('early-retire');
   await expect
     .poll(() => new URL(page.url()).searchParams.get('bal'))
