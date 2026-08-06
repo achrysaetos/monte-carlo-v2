@@ -119,7 +119,7 @@ export default function App() {
               </div>
               <ScenarioPicker value={scenarioId} onSelect={applyScenario} onReset={resetPlan} />
               <ControlPanel params={params} onChange={patch} />
-              <p className="mt-5 text-[11px] text-faint">seed {params.seed}</p>
+              <p className="text-center text-[11px] text-faint">Seed: {params.seed}</p>
             </div>
           </aside>
           <main className="min-w-0 overflow-y-auto xl:col-start-2 xl:row-start-1">
