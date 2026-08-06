@@ -4,15 +4,18 @@ export interface NotesRow {
 }
 
 export interface NotesProps {
-  narrative: string;
   rows: NotesRow[];
+  narrative?: string;
 }
 
 export default function Notes({ narrative, rows }: NotesProps) {
   return (
-    <section aria-label="Forecast notes">
-      <p className="text-[12.5px] leading-relaxed text-muted">{narrative}</p>
-      <div className="mt-3 max-h-56 overflow-y-auto rounded-lg border border-hairline bg-white">
+    <section aria-labelledby="projection-heading" className="rounded-[18px] border border-hairline bg-card p-5 shadow-card">
+      <h2 id="projection-heading" className="text-[16px] font-semibold tracking-[-0.02em] text-ink">
+        Projected portfolio at age…
+      </h2>
+      {narrative && <p className="mt-3 text-[12.5px] leading-relaxed text-muted">{narrative}</p>}
+      <div className="mt-3 max-h-56 overflow-y-auto rounded-xl border border-hairline bg-white">
         <table
           aria-label="Expected balance by age"
           className="w-full border-collapse text-right text-[11.5px] text-muted"

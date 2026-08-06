@@ -1,6 +1,6 @@
 import { cn } from '../lib/cn';
 import { toUnit } from '../lib/convert';
-import { formatMoney } from '../lib/format';
+import { formatMoney, formatRunOutProbability } from '../lib/format';
 import type { Summary, Unit } from '../lib/types';
 
 export interface SummaryCardsProps {
@@ -10,15 +10,15 @@ export interface SummaryCardsProps {
   display: Unit;
 }
 
-function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
+function Stat({ label, value, accent, className }: { label: string; value: string; accent?: boolean; className?: string }) {
   return (
-    <div>
-      <div className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-muted">
+    <div className={className}>
+      <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
         {label}
       </div>
       <div
         className={cn(
-          'tnum mt-0.5 text-[27px] font-light tracking-[-0.02em] text-ink',
+          'tnum mt-1 text-[32px] font-semibold tracking-[-0.03em] text-ink',
           accent && 'text-accent',
         )}
       >
@@ -30,15 +30,27 @@ function Stat({ label, value, accent }: { label: string; value: string; accent?:
 
 export default function SummaryCards({ summary, lastFactor, endAge, display }: SummaryCardsProps) {
   const [median, p5] = toUnit([summary.medianAtEnd, summary.p5AtEnd], [lastFactor, lastFactor], display);
-  const runOutText =
-    summary.runOutProbability < 0.01
-      ? '< 1%'
-      : `${Math.round(summary.runOutProbability * 100)}%`;
+  const runOutText = formatRunOutProbability(summary.runOutProbability);
   return (
-    <div aria-live="polite" aria-atomic="true" className="flex flex-wrap items-baseline gap-x-11 gap-y-3">
+    <section
+      aria-live="polite"
+      aria-atomic="true"
+      className="rounded-[18px] border border-hairline bg-card p-5 shadow-card"
+    >
+      <div className="grid gap-5 lg:grid-cols-3 lg:gap-0">
       <Stat label={`Median at ${endAge}`} value={formatMoney(median)} />
-      <Stat label="Even the worst 5% end with" value={formatMoney(p5)} />
-      <Stat label="Chance of running out" value={runOutText} accent />
-    </div>
+        <Stat
+          label="Even the worst 5% end with"
+          value={formatMoney(p5)}
+          className="lg:border-l lg:border-hairline lg:pl-6"
+        />
+        <Stat
+          label="Chance of running out"
+          value={runOutText}
+          accent
+          className="lg:border-l lg:border-hairline lg:pl-6"
+        />
+      </div>
+    </section>
   );
 }

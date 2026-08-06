@@ -69,31 +69,31 @@ export function buildFanOption(view: FanViewData): EChartsOption {
 
   const option: EChartsOption = {
     animation: false,
-    grid: { left: 72, right: 20, top: 40, bottom: 44 },
+    grid: { left: 54, right: 18, top: 28, bottom: 42 },
     xAxis: [
       {
         type: 'category',
         boundaryGap: false,
         data: ages,
         axisLabel: {
-          color: '#9a9fa7',
+          color: '#697187',
           fontFamily: 'Inter Variable',
           fontSize: 11,
           formatter: (value: string, index: number) => (index === 0 ? `Age ${value}` : `${value}`),
         },
-        axisLine: { lineStyle: { color: '#f0efee' } },
+        axisLine: { lineStyle: { color: '#e7e9f0' } },
         axisTick: { show: false },
       },
     ],
     yAxis: {
       type: 'value',
       axisLabel: {
-        color: '#9a9fa7',
+        color: '#697187',
         fontFamily: 'Inter Variable',
         fontSize: 11,
         formatter: (value: number) => formatMoney(value),
       },
-      splitLine: { lineStyle: { color: '#f0efee' } },
+      splitLine: { lineStyle: { color: '#e7e9f0', type: 'dashed' } },
     },
     tooltip: {
       trigger: 'axis',

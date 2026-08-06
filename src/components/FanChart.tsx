@@ -31,13 +31,15 @@ export default function FanChart({ result, inflationFactors, display, showPaths 
           <div
             role="img"
             aria-label="Net worth fan chart"
-            className="flex h-[420px] w-full items-center justify-center text-[12px] text-muted"
+            className="flex h-[390px] w-full items-center justify-center text-[12px] text-muted"
           >
             Loading chart…
           </div>
         }
       >
-        <EChart option={option} />
+        <div className="[&>div]:!h-[390px]">
+          <EChart option={option} />
+        </div>
       </Suspense>
     </>
   );
