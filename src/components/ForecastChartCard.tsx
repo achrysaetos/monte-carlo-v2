@@ -79,7 +79,7 @@ export default function ForecastChartCard({
                   <span
                     className="inline-block h-[2px] w-5"
                     style={{
-                      borderTop: `2px ${style.dashed ? 'dashed' : 'solid'} ${style.color}`,
+                      borderTop: `2px ${style.type} ${style.color}`,
                     }}
                   />
                   {series.label} ({series.vintage})

@@ -100,10 +100,10 @@ describe('buildFanOption benchmark overlay', () => {
 
   it('defines a style per benchmark id', () => {
     expect(BENCHMARK_STYLE).toEqual({
-      us10: { color: '#0e0f13', dashed: true },
-      us1: { color: '#0e0f13', dashed: false },
-      cn10: { color: '#5a52e0', dashed: true },
-      cn1: { color: '#5a52e0', dashed: false },
+      us10: { color: '#0e0f13', type: 'dashed' },
+      us1: { color: '#0e0f13', type: 'solid' },
+      cn10: { color: '#5a52e0', type: 'dashed' },
+      cn1: { color: '#5a52e0', type: 'solid' },
     });
   });
 });

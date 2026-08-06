@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { BENCHMARK_AGES, BENCHMARK_HEADER, BENCHMARK_SERIES, benchmarkValueAt, FX_RATE } from './benchmark';
+import {
+  BENCHMARK_AGES,
+  BENCHMARK_HEADER,
+  BENCHMARK_SERIES,
+  benchmarkValueAt,
+  FX_RATE,
+  parseBenchmarkCsv,
+} from './benchmark';
 
 describe('benchmark data', () => {
   it('parses the bundled CSV into ages 22..80', () => {
@@ -45,5 +52,29 @@ describe('benchmark header parsing', () => {
       'China top 10% (CNY, 2018)',
       'China top 1% (CNY, 2018)',
     ]);
+  });
+});
+
+describe('parseBenchmarkCsv validation', () => {
+  it('throws on rows with the wrong field count', () => {
+    expect(() => parseBenchmarkCsv('Age,a,b\n22,1,2')).toThrow(/row 2 has 3 fields, expected 5/);
+    expect(() => parseBenchmarkCsv('Age,a,b,c,d\n22,1\n30,2,3,4,5')).toThrow(/row 2 has 2 fields, expected 5/);
+  });
+
+  it('throws on non-numeric cells', () => {
+    expect(() => parseBenchmarkCsv('Age,a,b,c,d\n22,1,x,3,4')).toThrow(/row 2 contains a non-numeric value/);
+  });
+
+  it('throws when the file has no data rows', () => {
+    expect(() => parseBenchmarkCsv('Age,a,b,c,d')).toThrow(/at least one data row/);
+  });
+
+  it('parses a valid fixture with quoted header commas', () => {
+    const data = parseBenchmarkCsv(
+      'Age,"U.S. top 10% (USD, 2022)",b,c,d\n22,200000,400000,1330000,4900000\n23,220000,1000000,1350000,5000000',
+    );
+    expect(data.ages).toEqual([22, 23]);
+    expect(data.series[0].values.get(22)).toBe(200_000);
+    expect(data.series[2].values.get(23)).toBeCloseTo(1_350_000 / FX_RATE, 4);
   });
 });

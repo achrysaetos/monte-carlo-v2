@@ -28,11 +28,11 @@ const BAND_OPACITY: Record<(typeof BAND_KEYS)[number], number> = {
   p95: 0.12,
 };
 
-export const BENCHMARK_STYLE: Record<BenchmarkSeries['id'], { color: string; dashed: boolean }> = {
-  us10: { color: INK, dashed: true },
-  us1: { color: INK, dashed: false },
-  cn10: { color: ACCENT, dashed: true },
-  cn1: { color: ACCENT, dashed: false },
+export const BENCHMARK_STYLE: Record<BenchmarkSeries['id'], { color: string; type: 'dashed' | 'solid' }> = {
+  us10: { color: INK, type: 'dashed' },
+  us1: { color: INK, type: 'solid' },
+  cn10: { color: ACCENT, type: 'dashed' },
+  cn1: { color: ACCENT, type: 'solid' },
 };
 
 export function buildFanOption(view: FanViewData): EChartsOption {
@@ -87,8 +87,8 @@ export function buildFanOption(view: FanViewData): EChartsOption {
           showSymbol: false,
           lineStyle: {
             color: style.color,
-            width: style.dashed ? 1 : 1.5,
-            type: (style.dashed ? 'dashed' : 'solid') as 'dashed' | 'solid',
+            width: style.type === 'dashed' ? 1 : 1.5,
+            type: style.type,
           },
           silent: true,
           emphasis: { disabled: true },

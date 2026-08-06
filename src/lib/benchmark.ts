@@ -38,10 +38,6 @@ function parseCsv(text: string): string[][] {
   return rows;
 }
 
-const rows = parseCsv(raw);
-
-export const BENCHMARK_HEADER: string[] = rows[0];
-
 const SERIES_DEFS = [
   { id: 'us10', label: 'U.S. top 10%', vintage: '2022', col: 1, cny: false },
   { id: 'us1', label: 'U.S. top 1%', vintage: '2022', col: 2, cny: false },
@@ -49,17 +45,44 @@ const SERIES_DEFS = [
   { id: 'cn1', label: 'China top 1%', vintage: '2018', col: 4, cny: true },
 ] as const;
 
-export const BENCHMARK_AGES: number[] = rows.slice(1).map((r) => Number(r[0]));
+export interface BenchmarkData {
+  ages: number[];
+  series: BenchmarkSeries[];
+}
 
-export const BENCHMARK_SERIES: BenchmarkSeries[] = SERIES_DEFS.map((def) => {
-  const values = new Map<number, number>();
-  for (const row of rows.slice(1)) {
-    const age = Number(row[0]);
-    const value = Number(row[def.col]);
-    values.set(age, def.cny ? value / FX_RATE : value);
+export function parseBenchmarkCsv(text: string): BenchmarkData {
+  const rows = parseCsv(text);
+  if (rows.length < 2) {
+    throw new Error('Benchmark CSV must contain a header row and at least one data row');
   }
-  return { id: def.id, label: def.label, vintage: def.vintage, values };
-});
+  for (let i = 1; i < rows.length; i++) {
+    if (rows[i].length !== 5) {
+      throw new Error(`Benchmark CSV row ${i + 1} has ${rows[i].length} fields, expected 5`);
+    }
+    for (const cell of rows[i]) {
+      if (!Number.isFinite(Number(cell))) {
+        throw new Error(`Benchmark CSV row ${i + 1} contains a non-numeric value`);
+      }
+    }
+  }
+  const ages = rows.slice(1).map((r) => Number(r[0]));
+  const series: BenchmarkSeries[] = SERIES_DEFS.map((def) => {
+    const values = new Map<number, number>();
+    for (const row of rows.slice(1)) {
+      const age = Number(row[0]);
+      const value = Number(row[def.col]);
+      values.set(age, def.cny ? value / FX_RATE : value);
+    }
+    return { id: def.id, label: def.label, vintage: def.vintage, values };
+  });
+  return { ages, series };
+}
+
+const { ages: BENCHMARK_AGES_TMP, series: BENCHMARK_SERIES_TMP } = parseBenchmarkCsv(raw);
+
+export const BENCHMARK_HEADER: string[] = parseCsv(raw)[0];
+export const BENCHMARK_AGES: number[] = BENCHMARK_AGES_TMP;
+export const BENCHMARK_SERIES: BenchmarkSeries[] = BENCHMARK_SERIES_TMP;
 
 export function benchmarkValueAt(age: number): (number | null)[] {
   return BENCHMARK_SERIES.map((s) => s.values.get(age) ?? null);
