@@ -23,6 +23,21 @@ export const MARKET_FIELDS: FieldDef[] = [
   { key: 'inflation', label: 'Inflation', min: 0, max: 15, step: 0.5, kind: 'pct' },
 ];
 
+export const HOME_FIELDS: FieldDef[] = [
+  { key: 'homeAge', label: 'Buy at', min: 1, max: 120, step: 1, kind: 'age' },
+  { key: 'homePrice', label: 'Home price', min: 0, max: 10_000_000, step: 1000, kind: 'money' },
+  { key: 'downPct', label: 'Down payment', min: 0, max: 100, step: 1, kind: 'pct' },
+  { key: 'homeRate', label: 'Interest rate', min: 0, max: 20, step: 0.25, kind: 'pct' },
+  { key: 'homeTerm', label: 'Loan term', min: 1, max: 40, step: 1, kind: 'count' },
+  { key: 'homeAppreciation', label: 'Appreciation', min: -5, max: 15, step: 0.5, kind: 'pct' },
+  { key: 'homeUpkeep', label: 'Upkeep', min: 0, max: 10, step: 0.1, kind: 'pct' },
+];
+
+export const RETIREMENT_FIELDS: FieldDef[] = [
+  { key: 'retirementAge', label: 'Retire at', min: 1, max: 120, step: 1, kind: 'age' },
+  { key: 'retirementSpending', label: 'Spend each year after', min: 0, max: 1_000_000, step: 1000, kind: 'money' },
+];
+
 export const SIM_FIELD: FieldDef = {
   key: 'simCount',
   label: 'Simulations',

@@ -12,7 +12,7 @@ const FIELDS: Record<string, FieldDef> = Object.fromEntries(
   [...PLAN_FIELDS, ...MARKET_FIELDS, SIM_FIELD, SEED_FIELD].map((f) => [f.key, f]),
 );
 
-const KEY: Record<keyof Params, string> = {
+const KEY: Record<string, string> = {
   currentAge: 'age',
   endAge: 'horizon',
   initialBalance: 'bal',
@@ -52,6 +52,7 @@ export function parseParams(search: string, fallback: Params = DEFAULT_PARAMS): 
   const showPaths =
     pathsRaw === 'true' ? true : pathsRaw === 'false' ? false : fallback.showPaths;
   return {
+    ...fallback,
     currentAge: num('currentAge'),
     endAge: num('endAge'),
     initialBalance: num('initialBalance'),

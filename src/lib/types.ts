@@ -13,6 +13,17 @@ export interface Params {
   seed: number;
   display: Unit;
   showPaths: boolean;
+  buyHome: boolean;
+  homeAge: number;
+  homePrice: number;
+  downPct: number;
+  homeRate: number;
+  homeTerm: number;
+  homeAppreciation: number;
+  homeUpkeep: number;
+  retire: boolean;
+  retirementAge: number;
+  retirementSpending: number;
 }
 
 export interface BandPoint {
@@ -52,4 +63,15 @@ export const DEFAULT_PARAMS: Params = {
   seed: 42,
   display: 'nominal',
   showPaths: true,
+  buyHome: false,
+  homeAge: 30,
+  homePrice: 450000,
+  downPct: 20,
+  homeRate: 6.5,
+  homeTerm: 30,
+  homeAppreciation: 3,
+  homeUpkeep: 1.5,
+  retire: false,
+  retirementAge: 65,
+  retirementSpending: 60000,
 };
