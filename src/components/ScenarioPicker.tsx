@@ -1,7 +1,7 @@
 import { SCENARIOS } from '../lib/scenarios';
 
 export interface ScenarioPickerProps {
-  value: string;
+  value: string | null;
   onSelect: (id: string) => void;
   onReset: () => void;
 }
@@ -19,7 +19,8 @@ export default function ScenarioPicker({ value, onSelect, onReset }: ScenarioPic
         <button
           type="button"
           onClick={onReset}
-          className="text-[11px] font-medium text-muted hover:text-accent"
+          disabled={value === null}
+          className="text-[11px] font-medium text-muted hover:text-accent disabled:cursor-default disabled:opacity-40 disabled:hover:text-muted"
         >
           Reset
         </button>
@@ -27,10 +28,15 @@ export default function ScenarioPicker({ value, onSelect, onReset }: ScenarioPic
       <div className="relative">
         <select
           id="forecast-scenario"
-          value={value}
+          value={value ?? ''}
           onChange={(e) => onSelect(e.target.value)}
           className="h-[42px] w-full cursor-pointer appearance-none rounded-xl border border-hairline bg-white py-1.5 pl-3 pr-9 text-[12.5px] font-medium text-ink transition-colors hover:border-ink/20"
         >
+          {value === null && (
+            <option value="" disabled>
+              Custom plan
+            </option>
+          )}
           {SCENARIOS.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}

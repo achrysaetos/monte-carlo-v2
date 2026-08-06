@@ -113,6 +113,17 @@ describe('App', () => {
     expect(screen.getByLabelText('Scenario')).toHaveValue('early-retire');
   });
 
+  it('shows Custom plan and disables Reset once the plan no longer matches a scenario', async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByLabelText('Edit Your age'));
+    fireEvent.change(screen.getByLabelText('Your age value'), { target: { value: '26' } });
+    fireEvent.keyDown(screen.getByLabelText('Your age value'), { key: 'Enter' });
+
+    expect(screen.getByLabelText('Scenario')).toHaveValue('');
+    expect(screen.getByRole('option', { name: 'Custom plan' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reset' })).toBeDisabled();
+  });
+
   it('Reset restores the selected scenario and market defaults without changing the picker', async () => {
     render(<App />);
     fireEvent.change(await screen.findByLabelText('Scenario'), { target: { value: 'early-retire' } });
