@@ -80,7 +80,6 @@ export default function App() {
     buyHome: params.buyHome,
     homeAge: params.homeAge,
     homePrice: params.homePrice,
-    homeTerm: params.homeTerm,
     retire: params.retire,
     retirementAge: params.retirementAge,
   });
