@@ -32,7 +32,7 @@ export default function Notes({ narrative, rows }: NotesProps) {
                 Age
               </th>
               <th scope="col" className="sticky top-0 bg-white py-1.5 pl-3 pr-3 text-right">
-                Net worth
+                {showHome ? 'Cash amount' : 'Net worth'}
               </th>
               {showHome && (
                 <th scope="col" className="sticky top-0 bg-white py-1.5 pl-3 pr-3 text-right">

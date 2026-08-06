@@ -71,6 +71,25 @@ describe('Notes', () => {
 });
 
 describe('Notes home value column', () => {
+  it('labels the cash column as Cash amount when the home column is shown', () => {
+    render(
+      <Notes
+        rows={[
+          { age: 30, netWorth: '$1M', homeValue: '$450K' },
+          { age: 31, netWorth: '$1.1M', homeValue: '$465K' },
+        ]}
+      />,
+    );
+    expect(screen.getByRole('columnheader', { name: 'Cash amount' })).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Net worth' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the Net worth label when no home is owned', () => {
+    render(<Notes rows={[{ age: 30, netWorth: '$1M' }]} />);
+    expect(screen.getByRole('columnheader', { name: 'Net worth' })).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Cash amount' })).not.toBeInTheDocument();
+  });
+
   it('shows the home value column when any row carries one', () => {
     render(
       <Notes
