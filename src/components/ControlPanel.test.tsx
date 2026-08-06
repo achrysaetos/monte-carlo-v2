@@ -44,3 +44,32 @@ describe('ControlPanel', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 });
+
+describe('home and retirement sections', () => {
+  it('shows off toggles and hides their fields by default', () => {
+    render(<ControlPanel params={DEFAULT_PARAMS} onChange={() => {}} />);
+    expect(screen.getByLabelText('Own a home')).not.toBeChecked();
+    expect(screen.getByLabelText('Retire')).not.toBeChecked();
+    expect(screen.queryByLabelText('Home price slider')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Retire at slider')).not.toBeInTheDocument();
+  });
+
+  it('reveals fields when toggled on and emits patches', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<ControlPanel params={DEFAULT_PARAMS} onChange={onChange} />);
+    fireEvent.click(screen.getByLabelText('Own a home'));
+    expect(onChange).toHaveBeenCalledWith({ buyHome: true });
+    rerender(<ControlPanel params={{ ...DEFAULT_PARAMS, buyHome: true }} onChange={onChange} />);
+    expect(screen.getByLabelText('Home price slider')).toBeInTheDocument();
+    expect(screen.getByLabelText('Interest rate slider')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Retire at slider')).not.toBeInTheDocument();
+  });
+
+  it('reveals retirement fields when toggled on', () => {
+    const { rerender } = render(<ControlPanel params={DEFAULT_PARAMS} onChange={() => {}} />);
+    fireEvent.click(screen.getByLabelText('Retire'));
+    rerender(<ControlPanel params={{ ...DEFAULT_PARAMS, retire: true }} onChange={() => {}} />);
+    expect(screen.getByLabelText('Retire at slider')).toBeInTheDocument();
+    expect(screen.getByLabelText('Spend each year after slider')).toBeInTheDocument();
+  });
+});
