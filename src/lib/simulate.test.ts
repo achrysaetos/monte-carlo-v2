@@ -142,7 +142,19 @@ describe('simulate with home and retirement', () => {
     const p = { ...base, endAge: 35, annualSaving: 100, annualSpending: 0, retire: true, retirementAge: 33, retirementSpending: 50, expectedReturn: 0, volatility: 0 };
     const res = simulate(p);
     const first = Array.from(res.data.slice(0, res.steps));
-    expect(first).toEqual([1000, 1100, 1200, 1150, 1100, 1050]);
+    expect(first).toEqual([1000, 1100, 1200, 1300, 1250, 1200]);
+  });
+
+  it('deducts the down payment from the portfolio when buying at the current age', () => {
+    const p = {
+      ...base, annualSaving: 0, annualSpending: 0, endAge: 35,
+      initialBalance: 1_000_000, buyHome: true, homeAge: 30, homePrice: 450_000,
+      downPct: 20, homeRate: 0, homeTerm: 30, homeAppreciation: 0, homeUpkeep: 0,
+      expectedReturn: 0, volatility: 0,
+    };
+    const res = simulate(p);
+    expect(res.data[0]).toBe(1_000_000);
+    expect(res.data[1]).toBe(898_000);
   });
 
   it('rejects invalid home and retirement params', () => {

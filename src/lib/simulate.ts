@@ -145,7 +145,7 @@ export function simulate(p: EngineParams): EngineResult {
     let balance = p.initialBalance;
     data[s * steps] = balance;
     for (let t = 1; t < steps; t++) {
-      balance = Math.max(0, balance + flows[t]);
+      balance = Math.max(0, balance + flows[t - 1]);
       balance = Math.max(0, balance * Math.exp(mu + sigma * random()));
       data[s * steps + t] = balance;
     }
