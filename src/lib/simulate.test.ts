@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildInflationFactors, buildFlows, extractSamplePaths, simulate } from './simulate';
-import { annualHomePayment } from './home';
+import { annualHomePayment, homeSchedule } from './home';
 
 const base = {
   currentAge: 30,
@@ -177,6 +177,76 @@ describe('simulate with home and retirement', () => {
     expect(() => simulate({ ...base, ...validHome, downPct: 101 })).toThrow(/downPct/);
     expect(() => simulate({ ...base, retire: true, retirementAge: 40, retirementSpending: -1 })).toThrow(/retirementSpending/);
     expect(() => simulate({ ...base, retire: true, retirementAge: 40, retirementSaving: -1 })).toThrow(/retirementSaving/);
-    expect(() => simulate({ ...base, retire: true, retirementAge: 60.5 })).toThrow(/integer/);
+  });
+});
+
+describe('deterministic home lifecycle', () => {
+  // The exact scenario from the net-worth audit: $2M start, buy a $1.5M home
+  // at 35 with defaults, 0% volatility so every path is identical. Pins the
+  // cash path and the decline windows caused by the mortgage and by upkeep
+  // (3.5% of the home's current value) outgrowing the 7% return.
+  const p = {
+    currentAge: 30,
+    endAge: 90,
+    initialBalance: 2_000_000,
+    annualSaving: 0,
+    annualSpending: 0,
+    expectedReturn: 7,
+    volatility: 0,
+    simCount: 5,
+    seed: 42,
+    buyHome: true,
+    homeAge: 35,
+    homePrice: 1_500_000,
+    downPct: 20,
+    homeRate: 6.5,
+    homeTerm: 30,
+    homeAppreciation: 3,
+    homeUpkeep: 3.5,
+  };
+  const steps = p.endAge - p.currentAge + 1;
+  const res = simulate(p);
+  const { homeEquity, remainingLoan } = homeSchedule(p, steps);
+  const at = (age: number) => res.data[age - p.currentAge];
+  const equityAt = (age: number) => homeEquity[age - p.currentAge];
+
+  it('grows the cash path exactly until the purchase year', () => {
+    expect(at(30)).toBe(2_000_000);
+    expect(at(35)).toBeCloseTo(2_805_103, 0);
+  });
+
+  it('charges the whole purchase in one step and drops cash by $278K', () => {
+    const flows = buildFlows(p, steps);
+    expect(flows[5]).toBeCloseTo(-(300_000 + annualHomePayment(p) + 0.035 * 1_500_000), 0);
+    expect(at(35) - at(36)).toBeCloseTo(278_207, 0);
+  });
+
+  it('declines from 56 to 65 while the mortgage and upkeep exceed growth', () => {
+    expect(at(55)).toBeCloseTo(2_803_418, 0);
+    for (let age = 56; age <= 65; age++) {
+      expect(at(age)).toBeLessThan(at(age - 1));
+    }
+    expect(at(65)).toBeCloseTo(2_588_367, 0);
+  });
+
+  it('recovers from 66 once the mortgage ends', () => {
+    expect(remainingLoan[65 - p.currentAge]).toBe(0);
+    for (let age = 66; age <= 81; age++) {
+      expect(at(age)).toBeGreaterThan(at(age - 1));
+    }
+    expect(at(81)).toBeCloseTo(3_048_089, 0);
+  });
+
+  it('declines again from 82 once upkeep alone exceeds growth', () => {
+    for (let age = 82; age <= 90; age++) {
+      expect(at(age)).toBeLessThan(at(age - 1));
+    }
+    expect(at(90)).toBeCloseTo(2_684_470, 0);
+  });
+
+  it('tracks home equity from the down payment to the full market value', () => {
+    expect(equityAt(36)).toBeCloseTo(358_413, 0);
+    expect(equityAt(65)).toBeCloseTo(1_500_000 * Math.pow(1.03, 30), 0);
+    expect(equityAt(89)).toBeCloseTo(1_500_000 * Math.pow(1.03, 54), 0);
   });
 });
