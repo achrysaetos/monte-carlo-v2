@@ -2,6 +2,7 @@ import type { EChartsOption } from 'echarts';
 import { toUnit } from './convert';
 import { formatMoney } from './format';
 import { BAND_KEYS } from './percentiles';
+import { BENCHMARK_SERIES, benchmarkValueAt, type BenchmarkSeries } from './benchmark';
 import type { BandPoint, Overlay, Unit } from './types';
 
 export interface FanViewData {
@@ -25,6 +26,13 @@ const BAND_OPACITY: Record<(typeof BAND_KEYS)[number], number> = {
   p75: 0.09,
   p90: 0.11,
   p95: 0.12,
+};
+
+export const BENCHMARK_STYLE: Record<BenchmarkSeries['id'], { color: string; dashed: boolean }> = {
+  us10: { color: INK, dashed: true },
+  us1: { color: INK, dashed: false },
+  cn10: { color: ACCENT, dashed: true },
+  cn1: { color: ACCENT, dashed: false },
 };
 
 export function buildFanOption(view: FanViewData): EChartsOption {
@@ -67,6 +75,27 @@ export function buildFanOption(view: FanViewData): EChartsOption {
         tooltip: { show: false },
       }))
     : [];
+
+  const benchmarkSeries =
+    overlay === 'bench'
+      ? BENCHMARK_SERIES.map((series, i) => {
+        const style = BENCHMARK_STYLE[series.id];
+        return {
+          name: series.label,
+          type: 'line' as const,
+          data: ages.map((age) => benchmarkValueAt(age)[i]),
+          showSymbol: false,
+          lineStyle: {
+            color: style.color,
+            width: style.dashed ? 1 : 1.5,
+            type: (style.dashed ? 'dashed' : 'solid') as 'dashed' | 'solid',
+          },
+          silent: true,
+          emphasis: { disabled: true },
+          tooltip: { show: false },
+        };
+      })
+      : [];
 
   const option: EChartsOption = {
     animation: false,
@@ -120,6 +149,7 @@ export function buildFanOption(view: FanViewData): EChartsOption {
     },
     series: [
       ...sampleSeries,
+      ...benchmarkSeries,
       {
         name: 'p5',
         type: 'line',

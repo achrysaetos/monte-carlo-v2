@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildFanOption } from './buildFanOption';
+import { buildFanOption, BENCHMARK_STYLE } from './buildFanOption';
 
 const view = {
   ages: [30, 31],
@@ -64,5 +64,46 @@ describe('buildFanOption', () => {
       expect(html).toContain(expected);
     }
     expect(html).toContain('Age 31');
+  });
+});
+
+describe('buildFanOption benchmark overlay', () => {
+  const benchView = { ...view, overlay: 'bench' as const };
+
+  it('renders the four benchmark lines when overlay is bench', () => {
+    const opt = buildFanOption(benchView) as unknown as { series: { name?: string; silent?: boolean }[] };
+    const names = opt.series.map((s) => s.name);
+    for (const label of ['U.S. top 10%', 'U.S. top 1%', 'China top 10%', 'China top 1%']) {
+      expect(names).toContain(label);
+    }
+    const bench = opt.series.filter((s) => s.name === 'U.S. top 10%')[0];
+    expect(bench?.silent).toBe(true);
+  });
+
+  it('drops benchmark lines unless overlay is bench', () => {
+    for (const overlay of ['off', 'paths'] as const) {
+      const opt = buildFanOption({ ...view, overlay }) as unknown as { series: { name?: string }[] };
+      expect(opt.series.some((s) => s.name === 'U.S. top 10%')).toBe(false);
+    }
+  });
+
+  it('shows null gaps outside the benchmark age range', () => {
+    const opt = buildFanOption({
+      ...view, overlay: 'bench',
+      ages: [20, 21, 22, 80, 81],
+      bands: Array(5).fill(view.bands[0]),
+      inflationFactors: Array(5).fill(1),
+    }) as unknown as { series: { name: string; data: (number | null)[] }[] };
+    const us10 = opt.series.find((s) => s.name === 'U.S. top 10%')!;
+    expect(us10.data).toEqual([null, null, 200_000, 2_680_000, null]);
+  });
+
+  it('defines a style per benchmark id', () => {
+    expect(BENCHMARK_STYLE).toEqual({
+      us10: { color: '#0e0f13', dashed: true },
+      us1: { color: '#0e0f13', dashed: false },
+      cn10: { color: '#5a52e0', dashed: true },
+      cn1: { color: '#5a52e0', dashed: false },
+    });
   });
 });
