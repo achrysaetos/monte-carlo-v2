@@ -13,8 +13,8 @@ export interface Scenario {
 }
 
 export const SCENARIOS: Scenario[] = [
-  { id: 'leave-it', name: "Don't touch $200k", values: { currentAge: 25, endAge: 60, initialBalance: 200_000, annualSaving: 0, annualSpending: 0 } },
-  { id: 'early-retire', name: 'Invest $1 million', values: { currentAge: 30, endAge: 60, initialBalance: 1_000_000, annualSaving: 0, annualSpending: 40_000 } },
+  { id: 'leave-it', name: 'Invest $200k', values: { currentAge: 25, endAge: 60, initialBalance: 200_000, annualSaving: 0, annualSpending: 0 } },
+  { id: 'early-retire', name: 'Use $1 million', values: { currentAge: 30, endAge: 60, initialBalance: 1_000_000, annualSaving: 0, annualSpending: 40_000 } },
   { id: 'big-saver', name: 'Save $100k/yr', values: { currentAge: 22, endAge: 60, initialBalance: 0, annualSaving: 100_000, annualSpending: 0 } },
 ];
 
