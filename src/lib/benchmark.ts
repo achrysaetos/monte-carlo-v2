@@ -40,6 +40,8 @@ function parseCsv(text: string): string[][] {
 
 const rows = parseCsv(raw);
 
+export const BENCHMARK_HEADER: string[] = rows[0];
+
 const SERIES_DEFS = [
   { id: 'us10', label: 'U.S. top 10%', vintage: '2022', col: 1, cny: false },
   { id: 'us1', label: 'U.S. top 1%', vintage: '2022', col: 2, cny: false },

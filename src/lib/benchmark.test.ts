@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BENCHMARK_AGES, BENCHMARK_SERIES, benchmarkValueAt, FX_RATE } from './benchmark';
+import { BENCHMARK_AGES, BENCHMARK_HEADER, BENCHMARK_SERIES, benchmarkValueAt, FX_RATE } from './benchmark';
 
 describe('benchmark data', () => {
   it('parses the bundled CSV into ages 22..80', () => {
@@ -32,6 +32,18 @@ describe('benchmark data', () => {
     expect(benchmarkValueAt(81)).toEqual([null, null, null, null]);
     expect(benchmarkValueAt(50)).toEqual([
       2_040_000, 11_200_000, 1_850_000 / FX_RATE, 9_900_000 / FX_RATE,
+    ]);
+  });
+});
+
+describe('benchmark header parsing', () => {
+  it('parses the quoted header fields with commas intact', () => {
+    expect(BENCHMARK_HEADER).toEqual([
+      'Age',
+      'U.S. top 10% (USD, 2022)',
+      'U.S. top 1% (USD, 2022)',
+      'China top 10% (CNY, 2018)',
+      'China top 1% (CNY, 2018)',
     ]);
   });
 });
