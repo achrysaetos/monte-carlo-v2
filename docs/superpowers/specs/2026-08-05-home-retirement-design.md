@@ -70,6 +70,8 @@ Pure, deterministic, one entry per step `t ∈ [0, steps)`:
 
 `netFlow` becomes `flows[t]`: `balance = Math.max(0, balance + flows[t]); balance = Math.max(0, balance × exp(...))`. Everything else unchanged. Validation extends to the new optional fields when present (integers, finite, rate ≥ 0, term ≥ 1, downPct ∈ [0,100], upkeep ≥ 0, appreciation > −100).
 
+**Timing semantics (amended 2026-08-05 after implementation):** the flow at age A funds the year [A, A+1] — the engine applies `flows[t-1]` at step t. `data[0]` is the raw initial balance; the final age's flow applies to the year after the horizon and is unused. Consequently the home's equity first appears in the snapshot one step AFTER the purchase age (the down payment and first-year mortgage payments leave the portfolio during the purchase year), keeping net worth flat through the purchase year — the down payment is a pure cash→equity transfer. An already-owned home (purchase before `currentAge`) is unaffected. Buying at `endAge` has no effect within the horizon.
+
 ### `summarize` change (`percentiles.ts`)
 
 New optional parameter `equity?: number[]` (one per step, or absent):
@@ -87,7 +89,7 @@ New optional parameter `equity?: number[]` (one per step, or absent):
 
 - **ControlPanel**: two new sections between Market and Simulation — "Home" and "Retirement" — each with a toggle in its header row (styled checkbox/switch, accessible label). Fields render with the existing `ParamRow` (slider + inline edit) and are hidden while the section is off.
 - **Chart**: title changes "Portfolio value over time" → "Net worth over time". Bands and sample paths are net worth. (When both sections are off, this is the same line as today since equity is zero.)
-- **Notes table**: `Age | Net worth | Home value`. The Home value column appears only when `buyHome` is on; it is deterministic (same on every path).
+- **Notes table**: `Age | Net worth | Home value`. The Home value column appears when the simulation carries a home schedule (i.e., `buyHome` on and the purchase age within the horizon; an out-of-horizon purchase shows no column rather than a column of dashes — deviation from the original wording, deliberate); home values are deterministic (same on every path).
 - **At a glance**: `buildNarrative` gains optional sentences: "You buy a $450K home at 30 with a 30-year loan." and "You retire at 65." (only when enabled).
 - **Reset**: restores home/retirement sections to their defaults (off, default values), like market fields. Seed and display remain untouched.
 
