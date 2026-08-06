@@ -14,7 +14,7 @@ const result = {
   ],
   summary: { medianAtEnd: 220, p5AtEnd: 110, runOutProbability: 0 },
   samplePaths: [[100, 200]],
-  homeValue: [],
+  homeEquity: [],
   remainingLoan: [],
 };
 

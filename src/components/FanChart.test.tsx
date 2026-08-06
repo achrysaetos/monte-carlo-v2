@@ -20,7 +20,7 @@ const result = {
     [100, 300],
     [200, 150],
   ],
-  homeValue: [],
+  homeEquity: [],
   remainingLoan: [],
 };
 

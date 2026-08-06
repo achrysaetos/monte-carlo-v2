@@ -86,35 +86,3 @@ describe('summarize', () => {
     }
   });
 });
-
-describe('summarize with home equity', () => {
-  it('shifts bands by equity at every age', () => {
-    const d = new Float64Array([
-      100, 200,
-      300, 400,
-      500, 600,
-    ]);
-    const { bands } = summarize(d, 3, 2, [30, 31], [0, 50]);
-    expect(bands[0].p50).toBe(300);
-    expect(bands[1].p50).toBe(450);
-    expect(bands[1].p95).toBe(650);
-  });
-
-  it('does not count a zero portfolio as run-out while equity is positive', () => {
-    const d = new Float64Array([100, 0, 100, 0]);
-    const { summary } = summarize(d, 2, 2, [30, 31], [10, 10]);
-    expect(summary.runOutProbability).toBe(0);
-  });
-
-  it('counts net worth at or below zero as run-out', () => {
-    const d = new Float64Array([100, 0, 100, 0]);
-    const { summary } = summarize(d, 2, 2, [30, 31], [10, -5]);
-    expect(summary.runOutProbability).toBe(1);
-  });
-
-  it('keeps the zero-portfolio rule without equity', () => {
-    const d = new Float64Array([100, 0, 100, 5]);
-    const { summary } = summarize(d, 2, 2, [30, 31]);
-    expect(summary.runOutProbability).toBe(0.5);
-  });
-});

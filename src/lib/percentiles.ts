@@ -46,7 +46,6 @@ export function summarize(
   simCount: number,
   steps: number,
   ages: number[],
-  equity?: number[],
 ): { bands: BandPoint[]; summary: Summary } {
   if (!Number.isInteger(simCount) || simCount < 1) {
     throw new Error('simCount must be a positive integer');
@@ -60,16 +59,11 @@ export function summarize(
   if (data.length < simCount * steps) {
     throw new Error('data does not contain enough values for the requested dimensions');
   }
-  if (equity !== undefined && equity.length < steps) {
-    throw new Error('equity must contain one entry per step');
-  }
-  const netWorth = (s: number, t: number): number =>
-    data[s * steps + t] + (equity?.[t] ?? 0);
   const column = new Float64Array(simCount);
   let ranOut = 0;
   for (let s = 0; s < simCount; s++) {
     for (let t = 1; t < steps; t++) {
-      if (netWorth(s, t) <= 0) {
+      if (data[s * steps + t] <= 0) {
         ranOut++;
         break;
       }
@@ -80,7 +74,7 @@ export function summarize(
     for (let s = 0; s < simCount; s++) {
       const value = data[s * steps + t];
       if (!Number.isFinite(value)) throw new Error('data must contain only finite values');
-      column[s] = netWorth(s, t);
+      column[s] = value;
     }
     // The rank selections avoid sorting the full column for every age.
     const point = { age: ages[t] } as BandPoint;

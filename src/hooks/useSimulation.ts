@@ -82,20 +82,16 @@ export function useSimulation(params: Params, debounceMs = 150): SimulationState
         const res = simulate(engineParams);
         const ages: number[] = [];
         for (let a = engineParams.currentAge; a <= engineParams.endAge; a++) ages.push(a);
-        const { homeValue, remainingLoan } = homeSchedule(engineParams, res.steps);
-        const equity =
-          homeValue.length > 0 ? homeValue.map((v, i) => v - remainingLoan[i]) : undefined;
-        const { bands, summary } = summarize(res.data, res.simCount, res.steps, ages, equity);
-        const samplePaths = extractSamplePaths(res).map((row) =>
-          row.map((v, t) => v + (equity?.[t] ?? 0)),
-        );
+        const { homeEquity, remainingLoan } = homeSchedule(engineParams, res.steps);
+        const { bands, summary } = summarize(res.data, res.simCount, res.steps, ages);
+        const samplePaths = extractSamplePaths(res);
         setState({
           result: {
             ages,
             bands,
             summary,
             samplePaths,
-            homeValue,
+            homeEquity,
             remainingLoan,
           },
           error: null,

@@ -51,7 +51,7 @@ export interface SimulationResult {
   bands: BandPoint[];
   summary: Summary;
   samplePaths: number[][];
-  homeValue: number[];
+  homeEquity: number[];
   remainingLoan: number[];
 }
 

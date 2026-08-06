@@ -1,7 +1,7 @@
 import type { EngineParams } from './simulate';
 
 export interface HomeSchedule {
-  homeValue: number[];
+  homeEquity: number[];
   remainingLoan: number[];
 }
 
@@ -19,10 +19,10 @@ export function annualHomePayment(p: EngineParams): number {
 }
 
 export function homeSchedule(p: EngineParams, steps: number): HomeSchedule {
-  const homeValue: number[] = [];
+  const homeEquity: number[] = [];
   const remainingLoan: number[] = [];
   if (p.buyHome !== true || p.homeAge === undefined || p.homeAge > p.endAge) {
-    return { homeValue, remainingLoan };
+    return { homeEquity, remainingLoan };
   }
   const price = p.homePrice ?? 0;
   const principal = price * (1 - (p.downPct ?? 20) / 100);
@@ -33,12 +33,11 @@ export function homeSchedule(p: EngineParams, steps: number): HomeSchedule {
   const homeStart = purchaseStep >= 0 ? purchaseStep + 1 : 0;
   for (let t = 0; t < steps; t++) {
     if (t < homeStart) {
-      homeValue.push(0);
+      homeEquity.push(0);
       remainingLoan.push(0);
       continue;
     }
     const years = t - purchaseStep;
-    homeValue.push(homeValueAt(p, years));
     const months = years * 12;
     const balance =
       months >= termMonths
@@ -49,7 +48,12 @@ export function homeSchedule(p: EngineParams, steps: number): HomeSchedule {
               0,
               principal * Math.pow(1 + i, months) - monthly * ((Math.pow(1 + i, months) - 1) / i),
             );
-    remainingLoan.push(Math.min(balance, principal));
+    const loan = Math.min(balance, principal);
+    remainingLoan.push(loan);
+    // Home value is what the home is worth to you today: its current market
+    // value minus what you still owe the bank. The full value only belongs to
+    // you once the loan is gone.
+    homeEquity.push(homeValueAt(p, years) - loan);
   }
-  return { homeValue, remainingLoan };
+  return { homeEquity, remainingLoan };
 }

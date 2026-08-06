@@ -99,14 +99,14 @@ const HOME_PARAMS = {
 };
 
 describe('useSimulation with home', () => {
-  it('carries the home schedule and net-worth bands', async () => {
+  it('carries the home equity schedule and portfolio bands', async () => {
     const { result } = renderHook((p) => useSimulation(p, 10), {
       initialProps: HOME_PARAMS,
     });
     await waitFor(() => expect(result.current.result).toBeDefined());
     const r = result.current.result!;
-    expect(r.homeValue).toHaveLength(11);
-    expect(r.homeValue[0]).toBeCloseTo(0, 4);
+    expect(r.homeEquity).toHaveLength(11);
+    expect(r.homeEquity[0]).toBeCloseTo(0, 4);
     expect(r.remainingLoan[0]).toBeCloseTo(0, 4);
     expect(r.bands[0].p50).toBeCloseTo(DEFAULT_PARAMS.initialBalance, 4);
     expect(r.samplePaths[0][0]).toBeCloseTo(DEFAULT_PARAMS.initialBalance, 4);
@@ -115,7 +115,7 @@ describe('useSimulation with home', () => {
     const monthly = annualHomePayment(HOME_PARAMS) / 12;
     const balance =
       principal * Math.pow(1 + i, 12) - monthly * ((Math.pow(1 + i, 12) - 1) / i);
-    expect(r.homeValue[1]).toBeCloseTo(450_000 * 1.03, 4);
+    expect(r.homeEquity[1]).toBeCloseTo(450_000 * 1.03 - balance, 4);
     expect(r.remainingLoan[1]).toBeCloseTo(balance, 4);
   });
 
@@ -125,10 +125,17 @@ describe('useSimulation with home', () => {
     });
     await waitFor(() => expect(result.current.result).toBeDefined());
     rerender({ ...HOME_PARAMS, homePrice: 500_000 });
-    await waitFor(() => expect(result.current.result!.homeValue[1]).toBeCloseTo(500_000 * 1.03, 4));
+    await waitFor(() => {
+      const principal = 500_000 * 0.8;
+      const i = 0.065 / 12;
+      const monthly = annualHomePayment({ ...HOME_PARAMS, homePrice: 500_000 }) / 12;
+      const balance =
+        principal * Math.pow(1 + i, 12) - monthly * ((Math.pow(1 + i, 12) - 1) / i);
+      expect(result.current.result!.homeEquity[1]).toBeCloseTo(500_000 * 1.03 - balance, 4);
+    });
   });
 
-  it('keeps net worth flat through the purchase year for a buy-now home', async () => {
+  it('counts only the portfolio in net worth: the purchase drains cash', async () => {
     const { result } = renderHook((p) => useSimulation(p, 10), {
       initialProps: {
         ...HOME_PARAMS,
@@ -144,9 +151,8 @@ describe('useSimulation with home', () => {
     });
     await waitFor(() => expect(result.current.result).toBeDefined());
     const r = result.current.result!;
-    for (const t of [0, 1, 2]) {
-      const nw = r.bands[t].p50;
-      expect(nw).toBeCloseTo(1_000_000, 4);
-    }
+    expect(r.bands[0].p50).toBeCloseTo(1_000_000, 4);
+    expect(r.bands[1].p50).toBeCloseTo(898_000, 4);
+    expect(r.bands[2].p50).toBeCloseTo(886_000, 4);
   });
 });

@@ -89,9 +89,9 @@ export default function App() {
           toUnit([band.p50], [inflationFactors[i] ?? 1], params.display)[0],
         ),
         homeValue:
-          result.homeValue.length > 0
+          result.homeEquity.length > 0
             ? formatMoney(
-                toUnit([result.homeValue[i]], [inflationFactors[i] ?? 1], params.display)[0],
+                toUnit([result.homeEquity[i]], [inflationFactors[i] ?? 1], params.display)[0],
               )
             : undefined,
       }))
@@ -103,6 +103,11 @@ export default function App() {
         MILESTONE_TARGETS,
       ).map((age, i) => ({ label: formatMoney(MILESTONE_TARGETS[i]), age }))
     : [];
+  const ranOutAge: number | null = useMemo(() => {
+    if (!result) return null;
+    const i = result.bands.findIndex((b) => b.p50 <= 0);
+    return i === -1 ? null : result.ages[i];
+  }, [result]);
 
   return (
     <div className="min-h-screen bg-page px-3 py-3 sm:px-4 sm:py-4">
@@ -143,7 +148,7 @@ export default function App() {
               </div>
             ) : (
               <>
-                <SummaryCards summary={result.summary} lastFactor={lastFactor} endAge={params.endAge} display={params.display} />
+                <SummaryCards summary={result.summary} lastFactor={lastFactor} endAge={params.endAge} display={params.display} ranOutAge={ranOutAge} />
                 <div className="mt-4">
                   <ForecastChartCard
                     result={result}

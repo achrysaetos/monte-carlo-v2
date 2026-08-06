@@ -95,6 +95,12 @@ describe('App', () => {
     expect(await screen.findByText('Set your forecast horizon')).toBeInTheDocument();
   });
 
+  it('warns when the median net worth runs out of cash', async () => {
+    window.history.replaceState(null, '', '/?bal=100000&spend=1000000');
+    render(<App />);
+    expect(await screen.findByText('You ran out of cash at age 26')).toBeInTheDocument();
+  });
+
   it('applies a scenario to the plan fields', async () => {
     render(<App />);
     fireEvent.change(await screen.findByLabelText('Scenario'), { target: { value: 'early-retire' } });
