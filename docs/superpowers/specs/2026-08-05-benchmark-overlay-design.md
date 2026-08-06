@@ -47,11 +47,8 @@ export function benchmarkValueAt(age: number): (number | null)[]; // per-series 
 
 ## UI
 
-- `ForecastChartCard`: the "Sample paths" toggle button becomes a 3-state segmented control — Off | Sample paths | Benchmark — styled like the Header's Real $ / Nominal $ segmented switch (`aria-pressed` on each segment).
-- Legend chips under the heading:
-  - `'bench'` mode: four colored chips — U.S. top 10% (2022), U.S. top 1% (2022), China top 10% (2018), China top 1% (2018); China chips carry `title="Converted from CNY at 7.2/USD"`.
-  - `'paths'` mode: the current "Sample paths" chip.
-  - `'off'` mode: only "90% of futures" + "Median" chips.
+- `ForecastChartCard`: the "Sample paths" toggle button becomes a 3-state segmented control — Off | Sample paths | Benchmark — styled like the Header's Real $ / Nominal $ segmented switch (`aria-pressed` on each segment). The legend chips row shows ONLY "90% of futures" and "Median" in every mode; the segmented control itself labels the current overlay (amended 2026-08-05: the per-mode benchmark/paths chips were removed).
+- **Tooltip follows the overlay** (amended 2026-08-05): in `'paths'` mode the tooltip lists the P5–P95 bands (as before); in `'bench'` mode it shows the simulated **Median** plus the four benchmark values at the hovered age (`—` outside ages 22–80); in `'off'` mode it shows only the **Median**.
 - Fan bands and median line always render; paths/benchmark are overlays.
 
 ## Chart

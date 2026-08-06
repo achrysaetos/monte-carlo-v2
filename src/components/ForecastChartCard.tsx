@@ -1,7 +1,5 @@
 import FanChart from './FanChart';
 import { cn } from '../lib/cn';
-import { BENCHMARK_SERIES } from '../lib/benchmark';
-import { BENCHMARK_STYLE } from '../lib/buildFanOption';
 import type { Overlay, SimulationResult, Unit } from '../lib/types';
 
 export interface ForecastChartCardProps {
@@ -62,30 +60,6 @@ export default function ForecastChartCard({
               </button>
             ))}
           </div>
-          {overlay === 'paths' && (
-            <span className="flex items-center gap-1.5">
-              <span className="inline-block h-[2px] w-5 bg-path/60" />Sample paths
-            </span>
-          )}
-          {overlay === 'bench' &&
-            BENCHMARK_SERIES.map((series) => {
-              const style = BENCHMARK_STYLE[series.id];
-              return (
-                <span
-                  key={series.id}
-                  className="flex items-center gap-1.5 text-[11.5px] text-muted"
-                  title={series.id.startsWith('cn') ? 'Converted from CNY at 7.2/USD' : undefined}
-                >
-                  <span
-                    className="inline-block h-[2px] w-5"
-                    style={{
-                      borderTop: `2px ${style.type} ${style.color}`,
-                    }}
-                  />
-                  {series.label} ({series.vintage})
-                </span>
-              );
-            })}
         </div>
       </div>
       <div className="mt-3">

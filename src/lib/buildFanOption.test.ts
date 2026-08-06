@@ -107,3 +107,32 @@ describe('buildFanOption benchmark overlay', () => {
     });
   });
 });
+
+describe('buildFanOption overlay tooltips', () => {
+  it('shows the median plus benchmark values in bench mode', () => {
+    const opt = buildFanOption({ ...view, overlay: 'bench' }) as unknown as {
+      tooltip: { formatter: (raw: unknown) => string };
+    };
+    const html = opt.tooltip.formatter([{ dataIndex: 1 }]);
+    expect(html).toContain('Age 31');
+    expect(html).toContain('Median');
+    expect(html).toContain('U.S. top 10% (2022)');
+    expect(html).toContain('China top 1% (2018)');
+    expect(html).toContain('$300'); // median at age 31, real display: 330 / 1.1
+    expect(html).toContain('$480K'); // U.S. top 10% at age 31 from the CSV
+    expect(html).not.toContain('P5');
+    expect(html).not.toContain('P95');
+  });
+
+  it('shows only the median in off mode', () => {
+    const opt = buildFanOption({ ...view, overlay: 'off' }) as unknown as {
+      tooltip: { formatter: (raw: unknown) => string };
+    };
+    const html = opt.tooltip.formatter([{ dataIndex: 0 }]);
+    expect(html).toContain('Age 30');
+    expect(html).toContain('Median');
+    expect(html).toContain('$300'); // median at age 30, real display: 300 / 1
+    expect(html).not.toContain('P5');
+    expect(html).not.toContain('U.S.');
+  });
+});

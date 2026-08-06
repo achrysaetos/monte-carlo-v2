@@ -36,7 +36,7 @@ test('loads, adjusts a slider, toggles units, and re-runs', async ({ page }) => 
   await expect
     .poll(() => new URL(page.url()).searchParams.get('overlay'))
     .toBe('bench');
-  await expect(page.getByText('U.S. top 10% (2022)')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Benchmark' })).toHaveAttribute('aria-pressed', 'true');
 
   await page.getByRole('button', { name: 'Sample paths' }).click();
   await expect

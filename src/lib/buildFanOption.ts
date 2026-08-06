@@ -136,13 +136,29 @@ export function buildFanOption(view: FanViewData): EChartsOption {
       formatter: (raw: unknown) => {
         const params = raw as Array<{ dataIndex: number }>;
         const i = params[0]?.dataIndex ?? 0;
+        const row = (label: string, value: string, bold = false) =>
+          `<div style="display:flex;justify-content:space-between;gap:2rem;font-weight:${
+            bold ? 600 : 400
+          }"><span style="color:#9a9fa7">${label}</span><span style="text-align:right">${value}</span></div>`;
+        const median = row('Median', formatMoney(seriesData.p50[i]), true);
+        if (overlay === 'bench') {
+          const benchmarkRows = BENCHMARK_SERIES.map((series, si) => {
+            const value = benchmarkValueAt(ages[i])[si];
+            return row(
+              `${series.label} (${series.vintage})`,
+              value === null ? '—' : formatMoney(value),
+            );
+          }).join('');
+          return `<div style="min-width:110px"><b>Age ${ages[i]}</b>${median}${benchmarkRows}</div>`;
+        }
+        if (overlay === 'off') {
+          return `<div style="min-width:110px"><b>Age ${ages[i]}</b>${median}</div>`;
+        }
         const rows = BAND_KEYS.map((key) => {
           const isMedian = key === 'p50';
           const value = formatMoney(seriesData[key][i]);
           const label = key.replace('p', 'P');
-          return `<div style="display:flex;justify-content:space-between;gap:2rem;font-weight:${
-            isMedian ? 600 : 400
-          }"><span style="color:#9a9fa7">${label}</span><span style="text-align:right">${value}</span></div>`;
+          return row(label, value, isMedian);
         }).join('');
         return `<div style="min-width:110px"><b>Age ${ages[i]}</b>${rows}</div>`;
       },

@@ -33,20 +33,14 @@ describe('ForecastChartCard', () => {
     expect(onOverlayChange).toHaveBeenCalledWith('bench');
   });
 
-  it('shows benchmark legend chips in bench mode', () => {
-    render(<ForecastChartCard result={result} inflationFactors={[1, 1.02]} display="nominal" overlay="bench" onOverlayChange={() => {}} />);
-    expect(screen.getByText('U.S. top 10% (2022)')).toBeInTheDocument();
-    expect(screen.getByText('China top 1% (2018)')).toBeInTheDocument();
-    expect(screen.getAllByTitle('Converted from CNY at 7.2/USD')).toHaveLength(2); // both China chips
-    expect(screen.getAllByText('Sample paths')).toHaveLength(1); // segmented button only, no chip
-  });
-
-  it('shows the sample-path chip in paths mode and nothing extra in off mode', () => {
-    const { rerender } = render(<ForecastChartCard result={result} inflationFactors={[1, 1.02]} display="nominal" overlay="paths" onOverlayChange={() => {}} />);
-    expect(screen.getAllByText('Sample paths')).toHaveLength(2); // segmented button + chip
-    expect(screen.queryByText('U.S. top 10% (2022)')).not.toBeInTheDocument();
-    rerender(<ForecastChartCard result={result} inflationFactors={[1, 1.02]} display="nominal" overlay="off" onOverlayChange={() => {}} />);
+  it('shows only the core legend and the segmented control in every mode', () => {
+    const { rerender } = render(<ForecastChartCard result={result} inflationFactors={[1, 1.02]} display="nominal" overlay="bench" onOverlayChange={() => {}} />);
+    expect(screen.getByText('90% of futures')).toBeInTheDocument();
+    expect(screen.getByText('Median')).toBeInTheDocument();
     expect(screen.getAllByText('Sample paths')).toHaveLength(1); // segmented button only
+    expect(screen.queryByText('U.S. top 10% (2022)')).not.toBeInTheDocument();
+    rerender(<ForecastChartCard result={result} inflationFactors={[1, 1.02]} display="nominal" overlay="paths" onOverlayChange={() => {}} />);
+    expect(screen.getAllByText('Sample paths')).toHaveLength(1); // segmented button only, no chip
     expect(screen.queryByText('U.S. top 10% (2022)')).not.toBeInTheDocument();
   });
 });
