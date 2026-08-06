@@ -10,6 +10,17 @@ export interface EngineParams {
   volatility: number; // percent, e.g. 15
   simCount: number;
   seed: number;
+  buyHome?: boolean;
+  homeAge?: number;
+  homePrice?: number;
+  downPct?: number;
+  homeRate?: number;
+  homeTerm?: number;
+  homeAppreciation?: number;
+  homeUpkeep?: number;
+  retire?: boolean;
+  retirementAge?: number;
+  retirementSpending?: number;
 }
 
 export interface EngineResult {
