@@ -53,7 +53,7 @@ export default function ParamRow({ def, value, onChange }: ParamRowProps) {
               if (e.key === 'Escape') { doneRef.current = true; setEditing(false); }
             }}
             aria-label={`${def.label} value`}
-            className="tnum w-24 rounded border border-hairline px-1.5 py-0.5 text-right text-[12px] font-semibold text-ink focus:outline-none focus:ring-1 focus:ring-accent"
+            className="tnum w-24 rounded border border-hairline px-1.5 py-0.5 text-right text-[12px] font-semibold text-ink"
           />
         ) : (
           <button

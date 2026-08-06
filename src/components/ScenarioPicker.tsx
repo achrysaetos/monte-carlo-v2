@@ -29,7 +29,7 @@ export default function ScenarioPicker({ value, onSelect, onReset }: ScenarioPic
           id="forecast-scenario"
           value={value}
           onChange={(e) => onSelect(e.target.value)}
-          className="h-[42px] w-full cursor-pointer appearance-none rounded-xl border border-hairline bg-white py-1.5 pl-3 pr-9 text-[12.5px] font-medium text-ink transition-colors hover:border-ink/20 focus:outline-none focus:ring-1 focus:ring-accent"
+          className="h-[42px] w-full cursor-pointer appearance-none rounded-xl border border-hairline bg-white py-1.5 pl-3 pr-9 text-[12.5px] font-medium text-ink transition-colors hover:border-ink/20"
         >
           {SCENARIOS.map((s) => (
             <option key={s.id} value={s.id}>
