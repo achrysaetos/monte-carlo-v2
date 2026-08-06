@@ -40,6 +40,10 @@ body {
   outline-offset: 2px;
 }
 
+.param-edit:focus-visible {
+  outline: none;
+}
+
 button:not(:disabled),
 input,
 select {

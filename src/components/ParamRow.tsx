@@ -64,14 +64,14 @@ export default function ParamRow({ def, value, onChange }: ParamRowProps) {
               if (e.key === 'Escape') { doneRef.current = true; setEditing(false); }
             }}
             aria-label={`${def.label} value`}
-            className="tnum w-24 rounded border border-hairline px-1.5 py-0.5 text-right text-[12px] font-semibold text-ink"
+            className="param-edit tnum w-24 bg-transparent text-right text-[12px] font-semibold text-ink focus:text-accent"
           />
         ) : (
           <button
             type="button"
             onClick={start}
             aria-label={`Edit ${def.label}`}
-            className="tnum text-[12px] font-semibold text-ink hover:text-accent"
+            className="tnum w-24 text-right text-[12px] font-semibold text-ink hover:text-accent"
           >
             {formatValue(def, value)}
           </button>
