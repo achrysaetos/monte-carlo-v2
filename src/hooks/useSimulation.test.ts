@@ -70,3 +70,42 @@ describe('useSimulation', () => {
     expect(result.current.pending).toBe(false);
   });
 });
+
+const HOME_PARAMS = {
+  ...DEFAULT_PARAMS,
+  currentAge: 30,
+  endAge: 40,
+  buyHome: true,
+  homeAge: 30,
+  homePrice: 450_000,
+  downPct: 20,
+  homeRate: 6.5,
+  homeTerm: 30,
+  homeAppreciation: 3,
+  homeUpkeep: 1.5,
+};
+
+describe('useSimulation with home', () => {
+  it('carries the home schedule and net-worth bands', async () => {
+    const { result } = renderHook((p) => useSimulation(p, 10), {
+      initialProps: HOME_PARAMS,
+    });
+    await waitFor(() => expect(result.current.result).toBeDefined());
+    const r = result.current.result!;
+    expect(r.homeValue).toHaveLength(11);
+    expect(r.homeValue[0]).toBeCloseTo(450_000, 4);
+    expect(r.remainingLoan[0]).toBeCloseTo(360_000, 4);
+    const equity0 = 450_000 - 360_000;
+    expect(r.bands[0].p50).toBeCloseTo(DEFAULT_PARAMS.initialBalance + equity0, 4);
+    expect(r.samplePaths[0][0]).toBeCloseTo(DEFAULT_PARAMS.initialBalance + equity0, 4);
+  });
+
+  it('recomputes when a home param changes', async () => {
+    const { result, rerender } = renderHook((p) => useSimulation(p, 10), {
+      initialProps: HOME_PARAMS,
+    });
+    await waitFor(() => expect(result.current.result).toBeDefined());
+    rerender({ ...HOME_PARAMS, homePrice: 500_000 });
+    await waitFor(() => expect(result.current.result!.homeValue[0]).toBeCloseTo(500_000, 4));
+  });
+});

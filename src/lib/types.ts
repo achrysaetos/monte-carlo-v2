@@ -48,6 +48,8 @@ export interface SimulationResult {
   bands: BandPoint[];
   summary: Summary;
   samplePaths: number[][];
+  homeValue: number[];
+  remainingLoan: number[];
 }
 
 export const DEFAULT_PARAMS: Params = {

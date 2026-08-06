@@ -5,6 +5,7 @@ import {
   type EngineParams,
 } from '../lib/simulate';
 import { summarize } from '../lib/percentiles';
+import { homeSchedule } from '../lib/home';
 import type { Params, SimulationResult } from '../lib/types';
 
 export interface SimulationState {
@@ -32,6 +33,17 @@ export function useSimulation(params: Params, debounceMs = 150): SimulationState
       volatility: params.volatility,
       simCount: params.simCount,
       seed: params.seed,
+      buyHome: params.buyHome,
+      homeAge: params.homeAge,
+      homePrice: params.homePrice,
+      downPct: params.downPct,
+      homeRate: params.homeRate,
+      homeTerm: params.homeTerm,
+      homeAppreciation: params.homeAppreciation,
+      homeUpkeep: params.homeUpkeep,
+      retire: params.retire,
+      retirementAge: params.retirementAge,
+      retirementSpending: params.retirementSpending,
     }),
     [
       params.currentAge,
@@ -43,6 +55,17 @@ export function useSimulation(params: Params, debounceMs = 150): SimulationState
       params.volatility,
       params.simCount,
       params.seed,
+      params.buyHome,
+      params.homeAge,
+      params.homePrice,
+      params.downPct,
+      params.homeRate,
+      params.homeTerm,
+      params.homeAppreciation,
+      params.homeUpkeep,
+      params.retire,
+      params.retirementAge,
+      params.retirementSpending,
     ],
   );
 
@@ -57,13 +80,21 @@ export function useSimulation(params: Params, debounceMs = 150): SimulationState
         const res = simulate(engineParams);
         const ages: number[] = [];
         for (let a = engineParams.currentAge; a <= engineParams.endAge; a++) ages.push(a);
-        const { bands, summary } = summarize(res.data, res.simCount, res.steps, ages);
+        const { homeValue, remainingLoan } = homeSchedule(engineParams, res.steps);
+        const equity =
+          homeValue.length > 0 ? homeValue.map((v, i) => v - remainingLoan[i]) : undefined;
+        const { bands, summary } = summarize(res.data, res.simCount, res.steps, ages, equity);
+        const samplePaths = extractSamplePaths(res).map((row) =>
+          row.map((v, t) => v + (equity?.[t] ?? 0)),
+        );
         setState({
           result: {
             ages,
             bands,
             summary,
-            samplePaths: extractSamplePaths(res),
+            samplePaths,
+            homeValue,
+            remainingLoan,
           },
           error: null,
           pending: false,

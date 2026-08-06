@@ -20,6 +20,8 @@ const result = {
     [100, 300],
     [200, 150],
   ],
+  homeValue: [],
+  remainingLoan: [],
 };
 
 describe('FanChart', () => {
