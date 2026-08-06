@@ -117,9 +117,9 @@ export default function App() {
                 <span className="text-[12px] font-semibold text-ink">Forecast controls</span>
                 <button type="button" aria-label="Close controls" onClick={() => setSidebarOpen(false)} className="rounded-md px-2 py-1 text-muted hover:text-ink">×</button>
               </div>
-              <ScenarioPicker value={scenarioId} onSelect={applyScenario} />
+              <ScenarioPicker value={scenarioId} onSelect={applyScenario} onReset={resetPlan} />
               <ControlPanel params={params} onChange={patch} />
-              <button type="button" onClick={resetPlan} className="mt-3 w-full rounded-xl border border-hairline px-3 py-2 text-[12px] font-medium text-muted hover:border-ink/20 hover:text-ink">Reset</button>
+              <p className="mt-5 text-[11px] text-faint">seed {params.seed}</p>
             </div>
           </aside>
           <main className="min-w-0 overflow-y-auto xl:col-start-2 xl:row-start-1">
