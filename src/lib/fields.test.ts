@@ -17,6 +17,26 @@ describe('normalizeFieldValue', () => {
     expect(normalizeFieldValue(500.5, SIM_FIELD)).toBe(500);
     expect(normalizeFieldValue(999_999, SIM_FIELD)).toBe(50_000);
   });
+
+  it('allows every age field from 0 to 120', () => {
+    for (const f of [PLAN_FIELDS[0], PLAN_FIELDS[1], HOME_FIELDS[0], RETIREMENT_FIELDS[0]]) {
+      expect(f.min).toBe(0);
+      expect(f.max).toBe(120);
+    }
+    expect(normalizeFieldValue(0, PLAN_FIELDS[0])).toBe(0);
+    expect(normalizeFieldValue(120, PLAN_FIELDS[0])).toBe(120);
+  });
+
+  it('snaps money fields by 50k below 1M and by 100k above', () => {
+    const start = PLAN_FIELDS[2]; // Start with
+    const price = HOME_FIELDS[1]; // Home price
+    expect(normalizeFieldValue(123_456, start)).toBe(100_000);
+    expect(normalizeFieldValue(950_000, start)).toBe(950_000);
+    expect(normalizeFieldValue(1_000_000, start)).toBe(1_000_000);
+    expect(normalizeFieldValue(1_234_567, price)).toBe(1_200_000);
+    expect(normalizeFieldValue(1_050_000, price)).toBe(1_100_000);
+    expect(normalizeFieldValue(9_950_000, price)).toBe(10_000_000);
+  });
 });
 
 describe('home and retirement fields', () => {

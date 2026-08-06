@@ -60,7 +60,13 @@ describe('simulate', () => {
   });
 
   it('rejects ages outside the supported range', () => {
-    expect(() => simulate({ ...base, currentAge: 0 })).toThrow(/ages/);
+    expect(() => simulate({ ...base, currentAge: -1 })).toThrow(/ages/);
+    expect(() => simulate({ ...base, currentAge: 121, endAge: 122 })).toThrow(/ages/);
+  });
+
+  it('supports a newborn plan from age 0 through 120', () => {
+    const res = simulate({ ...base, currentAge: 0, endAge: 120 });
+    expect(res.steps).toBe(121);
   });
 });
 

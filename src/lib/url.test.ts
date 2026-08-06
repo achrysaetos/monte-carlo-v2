@@ -50,7 +50,7 @@ describe('url codec', () => {
 
   it('clamps an empty numeric value to the field minimum', () => {
     const p = parseParams('?age=', DEFAULT_PARAMS);
-    expect(p.currentAge).toBe(1);
+    expect(p.currentAge).toBe(0);
   });
 
   it('normalizes finite values to field steps and integer seeds', () => {

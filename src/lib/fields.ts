@@ -8,12 +8,13 @@ export interface FieldDef {
   step: number;
   kind: 'money' | 'pct' | 'count' | 'age';
   hint?: string;
+  snap?: (value: number) => number;
 }
 
 export const PLAN_FIELDS: FieldDef[] = [
-  { key: 'currentAge', label: 'Your age', min: 1, max: 120, step: 1, kind: 'age' },
-  { key: 'endAge', label: 'Forecast to', min: 2, max: 120, step: 1, kind: 'age' },
-  { key: 'initialBalance', label: 'Start with', min: 0, max: 10_000_000, step: 1000, kind: 'money' },
+  { key: 'currentAge', label: 'Your age', min: 0, max: 120, step: 1, kind: 'age' },
+  { key: 'endAge', label: 'Forecast to', min: 0, max: 120, step: 1, kind: 'age' },
+  { key: 'initialBalance', label: 'Start with', min: 0, max: 10_000_000, step: 50_000, kind: 'money', snap: snapMoney },
   { key: 'annualSaving', label: 'Save each year', min: 0, max: 1_000_000, step: 1000, kind: 'money' },
   { key: 'annualSpending', label: 'Spend each year', min: 0, max: 1_000_000, step: 1000, kind: 'money' },
 ];
@@ -25,8 +26,8 @@ export const MARKET_FIELDS: FieldDef[] = [
 ];
 
 export const HOME_FIELDS: FieldDef[] = [
-  { key: 'homeAge', label: 'Buy at', min: 1, max: 120, step: 1, kind: 'age' },
-  { key: 'homePrice', label: 'Home price', min: 0, max: 10_000_000, step: 1000, kind: 'money' },
+  { key: 'homeAge', label: 'Buy at', min: 0, max: 120, step: 1, kind: 'age' },
+  { key: 'homePrice', label: 'Home price', min: 0, max: 10_000_000, step: 50_000, kind: 'money', snap: snapMoney },
   { key: 'downPct', label: 'Down payment', min: 0, max: 100, step: 1, kind: 'pct' },
   { key: 'homeRate', label: 'Interest rate', min: 0, max: 20, step: 0.25, kind: 'pct' },
   { key: 'homeTerm', label: 'Loan term', min: 1, max: 40, step: 1, kind: 'count' },
@@ -35,7 +36,7 @@ export const HOME_FIELDS: FieldDef[] = [
 ];
 
 export const RETIREMENT_FIELDS: FieldDef[] = [
-  { key: 'retirementAge', label: 'Retire at', min: 1, max: 120, step: 1, kind: 'age' },
+  { key: 'retirementAge', label: 'Retire at', min: 0, max: 120, step: 1, kind: 'age' },
   { key: 'retirementSaving', label: 'Save each year after', min: 0, max: 1_000_000, step: 1000, kind: 'money' },
   { key: 'retirementSpending', label: 'Spend each year after', min: 0, max: 1_000_000, step: 1000, kind: 'money' },
 ];
@@ -58,6 +59,11 @@ export const SEED_FIELD: FieldDef = {
   kind: 'count',
 };
 
+function snapMoney(value: number): number {
+  if (value <= 1_000_000) return Math.round(value / 50_000) * 50_000;
+  return 1_000_000 + Math.round((value - 1_000_000) / 100_000) * 100_000;
+}
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
@@ -65,7 +71,11 @@ export function clamp(value: number, min: number, max: number): number {
 export function normalizeFieldValue(value: number, def: FieldDef): number {
   if (!Number.isFinite(value)) return def.min;
   const clamped = clamp(value, def.min, def.max);
-  const steps = Math.round((clamped - def.min) / def.step);
-  const snapped = def.min + steps * def.step;
+  const snapped = def.snap ? def.snap(clamped) : snapToStep(clamped, def);
   return Number(snapped.toFixed(12));
+}
+
+function snapToStep(value: number, def: FieldDef): number {
+  const steps = Math.round((value - def.min) / def.step);
+  return def.min + steps * def.step;
 }

@@ -33,11 +33,11 @@ export interface EngineResult {
 }
 
 export const SAMPLE_PATHS = 40;
-export const MAX_STEPS = 120;
+export const MAX_STEPS = 121;
 export const MAX_SIM_COUNT = 50_000;
-const MIN_CURRENT_AGE = 1;
+const MIN_CURRENT_AGE = 0;
 const MAX_AGE = 120;
-const MIN_END_AGE = 2;
+const MIN_END_AGE = 1;
 
 function assertEngineParams(p: EngineParams, steps: number): void {
   if (
