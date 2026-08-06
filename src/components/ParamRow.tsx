@@ -41,7 +41,7 @@ export default function ParamRow({ def, value, onChange }: ParamRowProps) {
   return (
     <div className="mb-3">
       <div className="flex items-baseline justify-between">
-        <span className="text-[12.5px] text-[#4c4f56]">{def.label}</span>
+        <span className="text-[12px] font-medium text-muted">{def.label}</span>
         {editing ? (
           <input
             autoFocus
@@ -53,14 +53,14 @@ export default function ParamRow({ def, value, onChange }: ParamRowProps) {
               if (e.key === 'Escape') { doneRef.current = true; setEditing(false); }
             }}
             aria-label={`${def.label} value`}
-            className="tnum w-24 rounded border border-[#e4e5e8] px-1.5 py-0.5 text-right text-[12.5px] font-semibold text-ink focus:outline-none focus:ring-1 focus:ring-accent"
+            className="tnum w-24 rounded border border-hairline px-1.5 py-0.5 text-right text-[12px] font-semibold text-ink focus:outline-none focus:ring-1 focus:ring-accent"
           />
         ) : (
           <button
             type="button"
             onClick={start}
             aria-label={`Edit ${def.label}`}
-            className="tnum text-[12.5px] font-semibold text-ink hover:text-accent"
+            className="tnum text-[12px] font-semibold text-ink hover:text-accent"
           >
             {formatValue(def, value)}
           </button>
@@ -74,7 +74,7 @@ export default function ParamRow({ def, value, onChange }: ParamRowProps) {
         value={value}
         onChange={(e) => onChange(normalizeFieldValue(Number(e.target.value), def))}
         aria-label={`${def.label} slider`}
-        className="mt-1.5 h-1 w-full cursor-pointer appearance-none rounded-full bg-track accent-accent"
+        className="mt-1.5 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-track accent-accent"
       />
     </div>
   );

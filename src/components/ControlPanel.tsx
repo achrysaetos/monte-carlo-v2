@@ -10,8 +10,8 @@ export interface ControlPanelProps {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mb-5">
-      <h2 className="mb-3 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-faint">
+    <section className="border-t border-hairline pt-4 first:border-t-0 first:pt-0">
+      <h2 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-faint">
         {title}
       </h2>
       {children}
@@ -29,7 +29,7 @@ export default function ControlPanel({ params, onChange }: ControlPanelProps) {
     />
   );
   return (
-    <div>
+    <div className="space-y-4 pb-1">
       <Section title="Plan">{PLAN_FIELDS.map(row)}</Section>
       <Section title="Market">{MARKET_FIELDS.map(row)}</Section>
       <Section title="Simulation">{row(SIM_FIELD)}</Section>

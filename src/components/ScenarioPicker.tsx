@@ -10,7 +10,7 @@ export default function ScenarioPicker({ value, onSelect }: ScenarioPickerProps)
     <div className="mb-5">
       <label
         htmlFor="forecast-scenario"
-        className="mb-2 block text-[9.5px] font-semibold uppercase tracking-[0.14em] text-faint"
+        className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.14em] text-faint"
       >
         Scenario
       </label>
@@ -18,7 +18,7 @@ export default function ScenarioPicker({ value, onSelect }: ScenarioPickerProps)
         id="forecast-scenario"
         value={value}
         onChange={(e) => onSelect(e.target.value)}
-        className="w-full rounded-md border border-hairline bg-white px-3 py-1.5 text-[12.5px] font-medium text-ink focus:outline-none focus:ring-1 focus:ring-accent"
+        className="h-[42px] w-full rounded-xl border border-hairline bg-white py-1.5 pl-3 pr-9 text-[12.5px] font-medium text-ink focus:outline-none focus:ring-1 focus:ring-accent"
       >
         {SCENARIOS.map((s) => (
           <option key={s.id} value={s.id}>

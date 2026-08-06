@@ -16,6 +16,21 @@ const UNIT_LABEL: Record<Unit, string> = {
   nominal: 'Nominal $ — future dollars, not adjusted for inflation',
 };
 
+function LogoMark() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 28 28" className="h-7 w-7 shrink-0">
+      <defs>
+        <linearGradient id="logo-accent" x1="3" y1="3" x2="25" y2="25" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#5a52e0" />
+          <stop offset="1" stopColor="#8b7cf6" />
+        </linearGradient>
+      </defs>
+      <rect width="28" height="28" rx="9" fill="url(#logo-accent)" />
+      <path d="M7 18.5 11.5 11l3 4 2.5-3.5L21 18.5" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export default function Header({
   display,
   currentAge,
@@ -26,24 +41,27 @@ export default function Header({
   onToggleSidebar,
 }: HeaderProps) {
   return (
-    <header className="flex items-center gap-2.5 border-b border-hairline px-6 py-3.5">
+    <header className="flex items-center gap-3 border-b border-hairline/80 px-5 py-4 lg:px-7">
       <button
         type="button"
         aria-label={sidebarOpen ? 'Close controls' : 'Open controls'}
         aria-expanded={sidebarOpen}
         aria-controls="forecast-controls"
         onClick={onToggleSidebar}
-        className="rounded-md border border-hairline px-2 py-1 text-[11px] text-muted hover:text-ink md:hidden"
+        className="rounded-lg border border-hairline px-2 py-1 text-[11px] text-muted hover:text-ink md:hidden"
       >
         Controls
       </button>
-      <div className="mr-1 h-[22px] w-[22px] rounded-[7px] bg-gradient-to-br from-accent to-[#8b7cf6]" />
-      <h1 className="text-[13.5px] font-semibold tracking-[-0.01em]">Wealth forecast</h1>
-      <span className="text-[12.5px] text-muted">
-        age {currentAge} → {endAge}
-      </span>
+      <div className="flex min-w-0 items-center gap-3">
+        <LogoMark />
+        <div className="min-w-0">
+          <h1 className="text-[17px] font-semibold tracking-[-0.03em] text-ink">Wealth forecast</h1>
+          <p className="text-[11.5px] text-muted">Monte Carlo Portfolio Simulation</p>
+        </div>
+        <span className="hidden text-[12px] text-muted xl:inline">age {currentAge} → {endAge}</span>
+      </div>
       <div className="ml-auto flex items-center gap-2">
-        <div className="flex gap-0.5 rounded-lg bg-[#f4f4f5] p-[2.5px] text-[12px] text-muted">
+        <div className="flex gap-1 rounded-xl bg-page p-1 text-[12px] text-muted">
           {(['nominal', 'real'] as const).map((unit) => (
             <button
               key={unit}
@@ -53,9 +71,9 @@ export default function Header({
               aria-label={UNIT_LABEL[unit]}
               title={UNIT_LABEL[unit]}
               className={cn(
-                'rounded-md px-2.5 py-1 font-medium',
+                'rounded-lg px-3 py-1.5 font-medium transition-colors',
                 display === unit
-                  ? 'bg-white text-ink shadow-[0_1px_2px_rgba(16,24,40,0.08)]'
+                  ? 'bg-white text-accent shadow-sm'
                   : 'hover:text-ink',
               )}
             >
@@ -66,7 +84,7 @@ export default function Header({
         <button
           type="button"
           onClick={onRerun}
-          className="rounded-lg bg-accent px-3.5 py-1.5 text-[12px] font-medium text-white shadow-[0_1px_2px_rgba(90,82,224,0.4)] hover:bg-accent-strong"
+          className="rounded-xl bg-accent px-4 py-2 text-[12px] font-semibold text-white shadow-[0_5px_14px_rgba(90,82,224,0.24)] transition-colors hover:bg-accent-strong"
         >
           ↻ Re-run
         </button>
