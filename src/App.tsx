@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import AtAGlance from './components/AtAGlance';
 import ControlPanel from './components/ControlPanel';
-import FanChart from './components/FanChart';
+import ForecastChartCard from './components/ForecastChartCard';
 import Header from './components/Header';
 import ScenarioPicker from './components/ScenarioPicker';
 import SummaryCards from './components/SummaryCards';
@@ -9,8 +10,8 @@ import { useSimulation } from './hooks/useSimulation';
 import { MARKET_FIELDS } from './lib/fields';
 import { buildInflationFactors } from './lib/simulate';
 import { toUnit } from './lib/convert';
-import { formatMoney } from './lib/format';
-import { buildNarrative } from './lib/notes';
+import { formatMoney, formatRunOutProbability } from './lib/format';
+import { buildInsights, buildNarrative } from './lib/notes';
 import { cn } from './lib/cn';
 import { parseParams, serializeParams } from './lib/url';
 import { DEFAULT_PARAMS, type Params } from './lib/types';
@@ -77,113 +78,82 @@ export default function App() {
         ),
       }))
     : [];
+  const insights = result
+    ? buildInsights({
+        runOutText: formatRunOutProbability(result.summary.runOutProbability),
+        medianText: formatMoney(
+          toUnit([result.summary.medianAtEnd], [lastFactor], params.display)[0],
+        ),
+        endAge: params.endAge,
+        annualSaving: params.annualSaving,
+        annualSpending: params.annualSpending,
+      })
+    : [];
 
   return (
-    <div className="flex h-screen flex-col">
-      <Header
-        display={params.display}
-        currentAge={params.currentAge}
-        endAge={params.endAge}
-        sidebarOpen={sidebarOpen}
-        onDisplayChange={(display) => patch({ display })}
-        onRerun={rerun}
-        onToggleSidebar={() => setSidebarOpen((open) => !open)}
-      />
-      <div className="flex min-h-0 flex-1">
-        {sidebarOpen && (
-          <button
-            type="button"
-            aria-label="Close controls"
-            onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 z-20 bg-ink/20 md:hidden"
-          />
-        )}
-        <aside
-          id="forecast-controls"
-          aria-label="Forecast controls"
-          className={cn(
-            'fixed inset-y-0 left-0 z-30 w-[280px] overflow-y-auto border-r border-hairline bg-paper p-5 shadow-lg md:static md:z-auto md:block md:h-auto md:w-[252px] md:shrink-0 md:overflow-y-auto md:shadow-none',
-            sidebarOpen ? 'block' : 'hidden md:block',
+    <div className="min-h-screen bg-page px-3 py-3 sm:px-4 sm:py-4">
+      <div className="mx-auto flex min-h-[calc(100vh-1.5rem)] max-w-[1680px] flex-col overflow-hidden rounded-[20px] border border-hairline/80 bg-card shadow-[0_18px_60px_rgba(37,39,76,0.08)] sm:min-h-[calc(100vh-2rem)]">
+        <Header
+          display={params.display}
+          currentAge={params.currentAge}
+          endAge={params.endAge}
+          sidebarOpen={sidebarOpen}
+          onDisplayChange={(display) => patch({ display })}
+          onRerun={rerun}
+          onToggleSidebar={() => setSidebarOpen((open) => !open)}
+        />
+        <div className="flex min-h-0 flex-1 flex-col gap-4 p-3 sm:p-4 xl:grid xl:grid-cols-[288px_minmax(0,1fr)_304px] xl:items-start xl:gap-4">
+          {sidebarOpen && (
+            <button type="button" aria-label="Close controls" onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-20 bg-ink/20 md:hidden" />
           )}
-        >
-          <div className="mb-5 flex items-center justify-between md:hidden">
-            <span className="text-[12px] font-semibold text-ink">Forecast controls</span>
-            <button
-              type="button"
-              aria-label="Close controls"
-              onClick={() => setSidebarOpen(false)}
-              className="rounded-md px-2 py-1 text-muted hover:text-ink"
-            >
-              ×
-            </button>
-          </div>
-          <ScenarioPicker value={scenarioId} onSelect={applyScenario} />
-          <ControlPanel params={params} onChange={patch} />
-          <p className="mt-6 text-[11px] text-faint">
-            {params.simCount.toLocaleString()} simulated futures · seed {params.seed}
-          </p>
-          <button
-            type="button"
-            onClick={resetPlan}
-            className="mt-3 w-full rounded-lg border border-hairline px-3 py-1.5 text-[12px] font-medium text-muted hover:border-ink/20 hover:text-ink"
+          <aside
+            id="forecast-controls"
+            aria-label="Forecast controls"
+            className={cn(
+              'fixed inset-y-0 left-0 z-30 w-[292px] overflow-y-auto bg-card p-4 shadow-xl md:static md:z-auto md:block md:h-auto md:w-auto md:shrink-0 md:overflow-visible md:shadow-none xl:col-start-1 xl:row-start-1',
+              sidebarOpen ? 'block' : 'hidden md:block',
+            )}
           >
-            Reset
-          </button>
-        </aside>
-        <main className="min-w-0 flex-1 overflow-y-auto p-6">
-          {invalid || error || !result ? (
-            <div
-              role={invalid || error ? 'alert' : 'status'}
-              className="flex h-full items-center justify-center text-muted"
-            >
-              {invalid ? 'Set your forecast horizon' : error ?? 'Calculating forecast…'}
+            <div className="rounded-[18px] border border-hairline bg-card p-4 shadow-card">
+              <div className="mb-4 flex items-center justify-between md:hidden">
+                <span className="text-[12px] font-semibold text-ink">Forecast controls</span>
+                <button type="button" aria-label="Close controls" onClick={() => setSidebarOpen(false)} className="rounded-md px-2 py-1 text-muted hover:text-ink">×</button>
+              </div>
+              <ScenarioPicker value={scenarioId} onSelect={applyScenario} />
+              <ControlPanel params={params} onChange={patch} />
+              <p className="mt-5 text-[11px] text-faint">{params.simCount.toLocaleString()} simulated futures · seed {params.seed}</p>
+              <button type="button" onClick={resetPlan} className="mt-3 w-full rounded-xl border border-hairline px-3 py-2 text-[12px] font-medium text-muted hover:border-ink/20 hover:text-ink">Reset</button>
             </div>
-          ) : (
-            <>
-              <SummaryCards
-                summary={result.summary}
-                lastFactor={lastFactor}
-                endAge={params.endAge}
-                display={params.display}
-              />
-              <div className="mt-4 flex flex-col gap-6 lg:flex-row">
-                <div className="min-w-0 flex-1">
-                  <FanChart
+          </aside>
+          <main className="min-w-0 overflow-y-auto xl:col-start-2 xl:row-start-1">
+            {invalid || error || !result ? (
+              <div role={invalid || error ? 'alert' : 'status'} className="flex min-h-[420px] items-center justify-center rounded-[18px] border border-hairline bg-card p-6 text-muted shadow-card">
+                {invalid ? 'Set your forecast horizon' : error ?? 'Calculating forecast…'}
+              </div>
+            ) : (
+              <>
+                <SummaryCards summary={result.summary} lastFactor={lastFactor} endAge={params.endAge} display={params.display} />
+                <div className="mt-4">
+                  <ForecastChartCard
                     result={result}
                     inflationFactors={inflationFactors}
                     display={params.display}
                     showPaths={params.showPaths}
+                    simCount={params.simCount}
+                    pending={pending}
+                    onTogglePaths={() => patch({ showPaths: !params.showPaths })}
                   />
-                  <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-2 px-1 text-[11.5px] text-muted">
-                    <span className="flex items-center gap-1.5">
-                      <span className="inline-block h-1.5 w-5 rounded-full bg-accent/30" />
-                      90% of futures
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="inline-block h-[2px] w-5 bg-ink" />
-                      Median
-                    </span>
-                    <button
-                      type="button"
-                      aria-pressed={params.showPaths}
-                      onClick={() => patch({ showPaths: !params.showPaths })}
-                      className="flex items-center gap-1.5 text-muted hover:text-ink"
-                    >
-                      <span className="inline-block h-[2px] w-5 bg-path/60" />
-                      Sample paths
-                    </button>
-                    <span role="status" className="ml-auto">
-                      {pending ? 'Updating…' : ''}
-                    </span>
-                  </div>
                 </div>
-                <div className="lg:w-72 lg:shrink-0">
-                  <Notes narrative={narrative} rows={noteRows} />
-                </div>
-              </div>
-            </>
+              </>
+            )}
+          </main>
+          {result && (
+            <div className="flex min-w-0 flex-col gap-4 xl:col-start-3 xl:row-start-1">
+              <AtAGlance narrative={narrative} insights={insights} />
+              <Notes rows={noteRows} />
+            </div>
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

@@ -21,6 +21,12 @@ describe('App', () => {
     await waitFor(() => expect(screen.getByText('Median at 60')).toBeInTheDocument());
     expect(screen.getByText('Even the worst 5% end with')).toBeInTheDocument();
     expect(screen.getByText('Chance of running out')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Portfolio value over time' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'At a glance' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Projected portfolio at age…' })).toBeInTheDocument();
+    expect(screen.getByText('Monte Carlo Portfolio Simulation')).toBeInTheDocument();
+    expect(screen.getByText(/Net cash flow/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Net cash flow/ })).not.toBeInTheDocument();
   });
 
   it('shows calculation status before the first result is ready', () => {
