@@ -60,7 +60,7 @@ export function parseBenchmarkCsv(text: string): BenchmarkData {
       throw new Error(`Benchmark CSV row ${i + 1} has ${rows[i].length} fields, expected 5`);
     }
     for (const cell of rows[i]) {
-      if (!Number.isFinite(Number(cell))) {
+      if (cell.trim() === '' || !Number.isFinite(Number(cell))) {
         throw new Error(`Benchmark CSV row ${i + 1} contains a non-numeric value`);
       }
     }
@@ -78,11 +78,9 @@ export function parseBenchmarkCsv(text: string): BenchmarkData {
   return { ages, series };
 }
 
-const { ages: BENCHMARK_AGES_TMP, series: BENCHMARK_SERIES_TMP } = parseBenchmarkCsv(raw);
+export const { ages: BENCHMARK_AGES, series: BENCHMARK_SERIES } = parseBenchmarkCsv(raw);
 
 export const BENCHMARK_HEADER: string[] = parseCsv(raw)[0];
-export const BENCHMARK_AGES: number[] = BENCHMARK_AGES_TMP;
-export const BENCHMARK_SERIES: BenchmarkSeries[] = BENCHMARK_SERIES_TMP;
 
 export function benchmarkValueAt(age: number): (number | null)[] {
   return BENCHMARK_SERIES.map((s) => s.values.get(age) ?? null);

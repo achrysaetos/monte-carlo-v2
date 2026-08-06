@@ -78,3 +78,10 @@ describe('parseBenchmarkCsv validation', () => {
     expect(data.series[2].values.get(23)).toBeCloseTo(1_350_000 / FX_RATE, 4);
   });
 });
+
+describe('parseBenchmarkCsv empty cells', () => {
+  it('rejects empty and whitespace-only cells', () => {
+    expect(() => parseBenchmarkCsv('Age,a,b,c,d\n22,1,,3,4')).toThrow(/row 2 contains a non-numeric value/);
+    expect(() => parseBenchmarkCsv('Age,a,b,c,d\n22,1,  ,3,4')).toThrow(/row 2 contains a non-numeric value/);
+  });
+});
