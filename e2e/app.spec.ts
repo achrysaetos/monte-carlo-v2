@@ -5,7 +5,7 @@ test('loads, adjusts a slider, toggles units, and re-runs', async ({ page }) => 
 
   await expect(page.getByRole('heading', { name: 'Wealth forecast' })).toBeVisible();
   await expect(page.getByText('Median at 60')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Portfolio value over time' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Net worth over time' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'At a glance' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Net worth by age' })).toBeVisible();
   await expect(page.getByText('Monte Carlo Portfolio Simulation')).toBeVisible();
@@ -36,6 +36,12 @@ test('loads, adjusts a slider, toggles units, and re-runs', async ({ page }) => 
   await expect
     .poll(() => new URL(page.url()).searchParams.get('bal'))
     .toBe('1000000');
+
+  await page.getByLabel('Own a home').check();
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get('home'))
+    .toBe('true');
+  await expect(page.getByRole('columnheader', { name: 'Home value' })).toBeVisible();
 
   const seedBefore = new URL(page.url()).searchParams.get('seed');
   await page.getByRole('button', { name: '↻ Re-run' }).click();
