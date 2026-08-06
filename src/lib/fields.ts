@@ -38,8 +38,8 @@ export const HOME_FIELDS: FieldDef[] = [
 
 export const RETIREMENT_FIELDS: FieldDef[] = [
   { key: 'retirementAge', label: 'Retire at', min: 0, max: 120, step: 1, kind: 'age' },
-  { key: 'retirementSaving', label: 'Save each year after', min: 0, max: 1_000_000, step: 1000, kind: 'money' },
-  { key: 'retirementSpending', label: 'Spend each year after', min: 0, max: 1_000_000, step: 1000, kind: 'money' },
+  { key: 'retirementSaving', label: 'Save each year after', min: 0, max: 1_000_000, step: 1000, kind: 'money', hint: 'Replaces initial saving' },
+  { key: 'retirementSpending', label: 'Spend each year after', min: 0, max: 1_000_000, step: 1000, kind: 'money', hint: 'Replaces initial spending' },
 ];
 
 export const SIM_FIELD: FieldDef = {

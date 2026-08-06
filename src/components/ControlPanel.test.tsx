@@ -148,4 +148,11 @@ describe('home and retirement sections', () => {
     expect(hint).toHaveTextContent('i');
     expect(hint).not.toHaveTextContent('Upkeep');
   });
+
+  it('explains that the retirement flows replace the pre-retirement ones', () => {
+    render(<PanelHarness params={{ ...DEFAULT_PARAMS, retire: true }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Retirement' }));
+    expect(screen.getByTitle('Replaces initial saving')).toHaveTextContent('i');
+    expect(screen.getByTitle('Replaces initial spending')).toHaveTextContent('i');
+  });
 });
