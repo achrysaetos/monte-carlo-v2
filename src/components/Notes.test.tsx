@@ -8,9 +8,9 @@ describe('Notes', () => {
       <Notes
         narrative="You are 30 years old. You have $1M. You spend $40K each year."
         rows={[
-          { age: 30, median: '$1M' },
-          { age: 31, median: '$1.1M' },
-          { age: 32, median: '$1.2M' },
+          { age: 30, netWorth: '$1M' },
+          { age: 31, netWorth: '$1.1M' },
+          { age: 32, netWorth: '$1.2M' },
         ]}
       />,
     );
@@ -27,5 +27,25 @@ describe('Notes', () => {
     render(<Notes narrative="You are 25 years old. You have $200K." rows={[]} />);
     expect(screen.getByRole('table', { name: 'Net worth by age' })).toBeInTheDocument();
     expect(screen.getAllByRole('row')).toHaveLength(1); // header only
+  });
+});
+
+describe('Notes home value column', () => {
+  it('shows the home value column when any row carries one', () => {
+    render(
+      <Notes
+        rows={[
+          { age: 30, netWorth: '$1M', homeValue: '$450K' },
+          { age: 31, netWorth: '$1.1M', homeValue: '$465K' },
+        ]}
+      />,
+    );
+    expect(screen.getByRole('columnheader', { name: 'Home value' })).toBeInTheDocument();
+    expect(screen.getByText('$450K')).toBeInTheDocument();
+  });
+
+  it('omits the home value column when no row carries one', () => {
+    render(<Notes rows={[{ age: 30, netWorth: '$1M' }]} />);
+    expect(screen.queryByRole('columnheader', { name: 'Home value' })).not.toBeInTheDocument();
   });
 });

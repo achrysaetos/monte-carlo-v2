@@ -1,6 +1,7 @@
 export interface NotesRow {
   age: number;
-  median: string;
+  netWorth: string;
+  homeValue?: string;
 }
 
 export interface NotesProps {
@@ -9,6 +10,7 @@ export interface NotesProps {
 }
 
 export default function Notes({ narrative, rows }: NotesProps) {
+  const showHome = rows.some((row) => row.homeValue !== undefined);
   return (
     <section aria-label="Forecast notes" className="rounded-[18px] border border-hairline bg-card p-5 shadow-card">
       <h2 id="projection-heading" className="text-[16px] font-semibold tracking-[-0.02em] text-ink">
@@ -28,6 +30,11 @@ export default function Notes({ narrative, rows }: NotesProps) {
               <th scope="col" className="sticky top-0 bg-white py-1.5 pl-3 pr-3 text-right">
                 Net worth
               </th>
+              {showHome && (
+                <th scope="col" className="sticky top-0 bg-white py-1.5 pl-3 pr-3 text-right">
+                  Home value
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -36,7 +43,8 @@ export default function Notes({ narrative, rows }: NotesProps) {
                 <th scope="row" className="py-1 pl-3 pr-3 text-left font-medium text-ink">
                   {row.age}
                 </th>
-                <td className="py-1 pl-3 pr-3 tnum">{row.median}</td>
+                <td className="py-1 pl-3 pr-3 tnum">{row.netWorth}</td>
+                {showHome && <td className="py-1 pl-3 pr-3 tnum">{row.homeValue ?? '—'}</td>}
               </tr>
             ))}
           </tbody>

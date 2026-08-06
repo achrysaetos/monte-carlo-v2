@@ -32,3 +32,31 @@ describe('buildNarrative', () => {
     ).toBe("You are 25 years old. You have $200K. You don't save or spend each year.");
   });
 });
+
+describe('buildNarrative with home and retirement', () => {
+  it('describes buying a home when enabled', () => {
+    const text = buildNarrative({
+      currentAge: 25,
+      initialBalance: 200_000,
+      annualSaving: 0,
+      annualSpending: 0,
+      buyHome: true,
+      homeAge: 30,
+      homePrice: 450_000,
+      homeTerm: 30,
+    });
+    expect(text).toContain('You buy a $450K home at 30 with a 30-year loan.');
+  });
+
+  it('describes retirement when enabled', () => {
+    const text = buildNarrative({
+      currentAge: 25,
+      initialBalance: 200_000,
+      annualSaving: 0,
+      annualSpending: 0,
+      retire: true,
+      retirementAge: 65,
+    });
+    expect(text).toContain('You retire at 65.');
+  });
+});

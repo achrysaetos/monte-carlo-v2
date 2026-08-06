@@ -70,13 +70,25 @@ export default function App() {
     initialBalance: params.initialBalance,
     annualSaving: params.annualSaving,
     annualSpending: params.annualSpending,
+    buyHome: params.buyHome,
+    homeAge: params.homeAge,
+    homePrice: params.homePrice,
+    homeTerm: params.homeTerm,
+    retire: params.retire,
+    retirementAge: params.retirementAge,
   });
   const noteRows: NotesRow[] = result
     ? result.bands.map((band, i) => ({
         age: band.age,
-        median: formatMoney(
+        netWorth: formatMoney(
           toUnit([band.p50], [inflationFactors[i] ?? 1], params.display)[0],
         ),
+        homeValue:
+          result.homeValue.length > 0
+            ? formatMoney(
+                toUnit([result.homeValue[i]], [inflationFactors[i] ?? 1], params.display)[0],
+              )
+            : undefined,
       }))
     : [];
   const milestones: MilestoneRow[] = result
