@@ -173,7 +173,7 @@ export default function App() {
                       Sample paths
                     </button>
                     <span role="status" className="ml-auto">
-                      {pending ? 'Updating forecast…' : 'Updated.'}
+                      {pending ? 'Updating forecast…' : ''}
                     </span>
                   </div>
                 </div>
