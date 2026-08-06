@@ -5,6 +5,10 @@ test('loads, adjusts a slider, toggles units, and re-runs', async ({ page }) => 
 
   await expect(page.getByRole('heading', { name: 'Wealth forecast' })).toBeVisible();
   await expect(page.getByText('Median at 60')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Portfolio value over time' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'At a glance' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Projected portfolio at age…' })).toBeVisible();
+  await expect(page.getByText('Monte Carlo Portfolio Simulation')).toBeVisible();
   const chart = page.getByLabel('Net worth fan chart');
   await expect(chart).toBeVisible();
   expect((await chart.boundingBox())?.width ?? 0).toBeGreaterThan(250);
