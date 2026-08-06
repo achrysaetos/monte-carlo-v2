@@ -1,7 +1,9 @@
 import {
+  HOME_FIELDS,
   MARKET_FIELDS,
   normalizeFieldValue,
   PLAN_FIELDS,
+  RETIREMENT_FIELDS,
   SEED_FIELD,
   SIM_FIELD,
   type FieldDef,
@@ -9,10 +11,12 @@ import {
 import { DEFAULT_PARAMS, type Params, type Unit } from './types';
 
 const FIELDS: Record<string, FieldDef> = Object.fromEntries(
-  [...PLAN_FIELDS, ...MARKET_FIELDS, SIM_FIELD, SEED_FIELD].map((f) => [f.key, f]),
+  [...PLAN_FIELDS, ...MARKET_FIELDS, SIM_FIELD, SEED_FIELD, ...HOME_FIELDS, ...RETIREMENT_FIELDS].map(
+    (f) => [f.key, f],
+  ),
 );
 
-const KEY: Record<string, string> = {
+const KEY: Record<keyof Params, string> = {
   currentAge: 'age',
   endAge: 'horizon',
   initialBalance: 'bal',
@@ -25,6 +29,17 @@ const KEY: Record<string, string> = {
   seed: 'seed',
   display: 'unit',
   showPaths: 'paths',
+  buyHome: 'home',
+  homeAge: 'hage',
+  homePrice: 'hprice',
+  downPct: 'hdown',
+  homeRate: 'hrate',
+  homeTerm: 'hterm',
+  homeAppreciation: 'happr',
+  homeUpkeep: 'hupk',
+  retire: 'retire',
+  retirementAge: 'retage',
+  retirementSpending: 'retspend',
 };
 
 export function serializeParams(p: Params): string {
@@ -51,8 +66,11 @@ export function parseParams(search: string, fallback: Params = DEFAULT_PARAMS): 
   const pathsRaw = q.get(KEY.showPaths);
   const showPaths =
     pathsRaw === 'true' ? true : pathsRaw === 'false' ? false : fallback.showPaths;
+  const flag = (k: 'buyHome' | 'retire'): boolean => {
+    const raw = q.get(KEY[k]);
+    return raw === 'true' ? true : raw === 'false' ? false : fallback[k];
+  };
   return {
-    ...fallback,
     currentAge: num('currentAge'),
     endAge: num('endAge'),
     initialBalance: num('initialBalance'),
@@ -65,5 +83,16 @@ export function parseParams(search: string, fallback: Params = DEFAULT_PARAMS): 
     seed: num('seed'),
     display: unit,
     showPaths,
+    buyHome: flag('buyHome'),
+    homeAge: num('homeAge'),
+    homePrice: num('homePrice'),
+    downPct: num('downPct'),
+    homeRate: num('homeRate'),
+    homeTerm: num('homeTerm'),
+    homeAppreciation: num('homeAppreciation'),
+    homeUpkeep: num('homeUpkeep'),
+    retire: flag('retire'),
+    retirementAge: num('retirementAge'),
+    retirementSpending: num('retirementSpending'),
   };
 }

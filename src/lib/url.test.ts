@@ -67,3 +67,43 @@ describe('url codec', () => {
     expect(parseParams('?seed=-1e308', DEFAULT_PARAMS).seed).toBe(0);
   });
 });
+
+describe('home and retirement codec', () => {
+  it('round-trips home and retirement params', () => {
+    const p: Params = {
+      ...DEFAULT_PARAMS,
+      buyHome: true,
+      homeAge: 33,
+      homePrice: 500_000,
+      downPct: 15,
+      homeRate: 6.25,
+      homeTerm: 15,
+      homeAppreciation: 4,
+      homeUpkeep: 2,
+      retire: true,
+      retirementAge: 62,
+      retirementSpending: 70_000,
+    };
+    expect(parseParams(serializeParams(p))).toEqual(p);
+  });
+
+  it('clamps and snaps new fields and parses toggles leniently', () => {
+    const p = parseParams(
+      '?home=true&hprice=1e12&hdown=150&happr=-50&hupk=99&retire=maybe&retage=999&retspend=2e7',
+      DEFAULT_PARAMS,
+    );
+    expect(p.buyHome).toBe(true);
+    expect(p.homePrice).toBe(10_000_000);
+    expect(p.downPct).toBe(100);
+    expect(p.homeAppreciation).toBe(-5);
+    expect(p.homeUpkeep).toBe(10);
+    expect(p.retire).toBe(false);
+    expect(p.retirementAge).toBe(120);
+    expect(p.retirementSpending).toBe(1_000_000);
+  });
+
+  it('defaults the toggles to off when absent', () => {
+    expect(parseParams('', DEFAULT_PARAMS).buyHome).toBe(false);
+    expect(parseParams('', DEFAULT_PARAMS).retire).toBe(false);
+  });
+});
