@@ -6,8 +6,6 @@ export interface ForecastChartCardProps {
   inflationFactors: number[];
   display: Unit;
   showPaths: boolean;
-  simCount: number;
-  pending: boolean;
   onTogglePaths: () => void;
 }
 
@@ -16,8 +14,6 @@ export default function ForecastChartCard({
   inflationFactors,
   display,
   showPaths,
-  simCount,
-  pending,
   onTogglePaths,
 }: ForecastChartCardProps) {
   return (
@@ -33,9 +29,6 @@ export default function ForecastChartCard({
           >
             Portfolio value over time
           </h2>
-          <p className="mt-0.5 text-[11.5px] text-muted">
-            {simCount.toLocaleString()} Monte Carlo simulations
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11.5px] text-muted">
           <span className="flex items-center gap-1.5">
@@ -62,13 +55,6 @@ export default function ForecastChartCard({
           showPaths={showPaths}
         />
       </div>
-      <div className="mt-1 flex items-center justify-end gap-3 px-1 text-[11.5px] text-muted">
-        <span role="status">{pending ? 'Updating…' : ''}</span>
-      </div>
-      <p className="mt-4 rounded-xl border border-hairline/80 bg-page/60 px-3.5 py-2.5 text-[11.5px] text-muted">
-        This chart shows simulated portfolio outcomes ({display === 'nominal' ? 'nominal' : 'real'}
-        {' dollars) based on your inputs.'}
-      </p>
     </section>
   );
 }

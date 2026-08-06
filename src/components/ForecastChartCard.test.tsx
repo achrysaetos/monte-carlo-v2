@@ -17,19 +17,16 @@ const result = {
 };
 
 describe('ForecastChartCard', () => {
-  it('renders context, legend, status, and explanatory footer', () => {
-    render(<ForecastChartCard result={result} inflationFactors={[1, 1.02]} display="nominal" showPaths onTogglePaths={() => {}} simCount={10_000} pending={false} />);
+  it('renders the heading and legend', () => {
+    render(<ForecastChartCard result={result} inflationFactors={[1, 1.02]} display="nominal" showPaths onTogglePaths={() => {}} />);
     expect(screen.getByRole('heading', { name: 'Portfolio value over time' })).toBeInTheDocument();
-    expect(screen.getByText('10,000 Monte Carlo simulations')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Sample paths/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(/This chart shows simulated portfolio outcomes/)).toBeInTheDocument();
   });
 
-  it('preserves the path toggle and pending status', () => {
+  it('toggles the sample path visibility', () => {
     const onTogglePaths = vi.fn();
-    render(<ForecastChartCard result={result} inflationFactors={[1, 1.02]} display="real" showPaths={false} onTogglePaths={onTogglePaths} simCount={500} pending />);
+    render(<ForecastChartCard result={result} inflationFactors={[1, 1.02]} display="real" showPaths={false} onTogglePaths={onTogglePaths} />);
     fireEvent.click(screen.getByRole('button', { name: /Sample paths/ }));
     expect(onTogglePaths).toHaveBeenCalledOnce();
-    expect(screen.getByRole('status')).toHaveTextContent('Updating…');
   });
 });

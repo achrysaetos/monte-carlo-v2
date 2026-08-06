@@ -3,8 +3,6 @@ import type { Unit } from '../lib/types';
 
 export interface HeaderProps {
   display: Unit;
-  currentAge: number;
-  endAge: number;
   sidebarOpen: boolean;
   onDisplayChange: (unit: Unit) => void;
   onRerun: () => void;
@@ -33,8 +31,6 @@ function LogoMark() {
 
 export default function Header({
   display,
-  currentAge,
-  endAge,
   sidebarOpen,
   onDisplayChange,
   onRerun,
@@ -58,7 +54,6 @@ export default function Header({
           <h1 className="text-[17px] font-semibold tracking-[-0.03em] text-ink">Wealth forecast</h1>
           <p className="text-[11.5px] text-muted">Monte Carlo Portfolio Simulation</p>
         </div>
-        <span className="hidden text-[12px] text-muted xl:inline">age {currentAge} → {endAge}</span>
       </div>
       <div className="ml-auto flex items-center gap-2">
         <div className="flex gap-1 rounded-xl bg-page p-1 text-[12px] text-muted">

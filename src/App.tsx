@@ -22,7 +22,7 @@ export default function App() {
   const [params, setParams] = useState<Params>(initialParams);
   const [scenarioId, setScenarioId] = useState(() => matchScenario(initialParams).id);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { result, error, pending } = useSimulation(params);
+  const { result, error } = useSimulation(params);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -95,8 +95,6 @@ export default function App() {
       <div className="mx-auto flex min-h-[calc(100vh-1.5rem)] max-w-[1680px] flex-col overflow-hidden rounded-[20px] border border-hairline/80 bg-card shadow-[0_18px_60px_rgba(37,39,76,0.08)] sm:min-h-[calc(100vh-2rem)]">
         <Header
           display={params.display}
-          currentAge={params.currentAge}
-          endAge={params.endAge}
           sidebarOpen={sidebarOpen}
           onDisplayChange={(display) => patch({ display })}
           onRerun={rerun}
@@ -121,7 +119,6 @@ export default function App() {
               </div>
               <ScenarioPicker value={scenarioId} onSelect={applyScenario} />
               <ControlPanel params={params} onChange={patch} />
-              <p className="mt-5 text-[11px] text-faint">{params.simCount.toLocaleString()} simulated futures · seed {params.seed}</p>
               <button type="button" onClick={resetPlan} className="mt-3 w-full rounded-xl border border-hairline px-3 py-2 text-[12px] font-medium text-muted hover:border-ink/20 hover:text-ink">Reset</button>
             </div>
           </aside>
@@ -139,8 +136,6 @@ export default function App() {
                     inflationFactors={inflationFactors}
                     display={params.display}
                     showPaths={params.showPaths}
-                    simCount={params.simCount}
-                    pending={pending}
                     onTogglePaths={() => patch({ showPaths: !params.showPaths })}
                   />
                 </div>
