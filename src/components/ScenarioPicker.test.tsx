@@ -25,12 +25,4 @@ describe('ScenarioPicker', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
     expect(onReset).toHaveBeenCalledOnce();
   });
-
-  it('shows a disabled Custom plan option and disabled Reset when value is null', () => {
-    render(<ScenarioPicker value={null} onSelect={() => {}} onReset={() => {}} />);
-    const custom = screen.getByRole('option', { name: 'Custom plan' });
-    expect(custom).toBeDisabled();
-    expect(screen.getByLabelText('Scenario')).toHaveValue('');
-    expect(screen.getByRole('button', { name: 'Reset' })).toBeDisabled();
-  });
 });

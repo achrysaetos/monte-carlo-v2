@@ -21,9 +21,9 @@ import { matchScenario, SCENARIOS } from './lib/scenarios';
 export default function App() {
   const [initialParams] = useState(() => parseParams(window.location.search));
   const [params, setParams] = useState<Params>(initialParams);
+  const [scenarioId, setScenarioId] = useState(() => matchScenario(initialParams).id);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { result, error } = useSimulation(params);
-  const scenario = matchScenario(params);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -35,9 +35,10 @@ export default function App() {
 
   const applyScenario = useCallback(
     (id: string) => {
-      const selected = SCENARIOS.find((s) => s.id === id);
-      if (!selected) return;
-      patch(selected.values);
+      const scenario = SCENARIOS.find((s) => s.id === id);
+      if (!scenario) return;
+      setScenarioId(id);
+      patch(scenario.values);
     },
     [patch],
   );
@@ -47,19 +48,16 @@ export default function App() {
   }, [patch]);
 
   const resetPlan = useCallback(() => {
-    setParams((prev) => {
-      const selected = matchScenario(prev);
-      if (!selected) return prev;
-      const defaults = {
-        ...selected.values,
-        ...(Object.fromEntries(
-          MARKET_FIELDS.map((f) => [f.key, DEFAULT_PARAMS[f.key]]),
-        ) as Partial<Params>),
-        simCount: DEFAULT_PARAMS.simCount,
-      };
-      return { ...prev, ...defaults };
-    });
-  }, []);
+    const scenario = SCENARIOS.find((s) => s.id === scenarioId) ?? SCENARIOS[0];
+    const defaults = {
+      ...scenario.values,
+      ...(Object.fromEntries(
+        MARKET_FIELDS.map((f) => [f.key, DEFAULT_PARAMS[f.key]]),
+      ) as Partial<Params>),
+      simCount: DEFAULT_PARAMS.simCount,
+    };
+    patch(defaults);
+  }, [patch, scenarioId]);
 
   const invalid = params.endAge <= params.currentAge;
   const inflationFactors = useMemo(
@@ -116,7 +114,7 @@ export default function App() {
                 <span className="text-[12px] font-semibold text-ink">Forecast controls</span>
                 <button type="button" aria-label="Close controls" onClick={() => setSidebarOpen(false)} className="rounded-md px-2 py-1 text-muted hover:text-ink">×</button>
               </div>
-              <ScenarioPicker value={scenario?.id ?? null} onSelect={applyScenario} onReset={resetPlan} />
+              <ScenarioPicker value={scenarioId} onSelect={applyScenario} onReset={resetPlan} />
               <ControlPanel params={params} onChange={patch} />
               <p className="text-center text-[11px] text-faint">Seed: {params.seed}</p>
             </div>
