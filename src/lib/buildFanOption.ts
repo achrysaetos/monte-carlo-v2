@@ -17,6 +17,8 @@ export interface FanViewData {
 const INK = '#0e0f13';
 const ACCENT = '#5a52e0';
 const ROSE = '#e6467f';
+const BLUE = '#2563eb';
+const RED = '#dc2626';
 
 const BAND_OPACITY: Record<(typeof BAND_KEYS)[number], number> = {
   p5: 0.12,
@@ -29,10 +31,10 @@ const BAND_OPACITY: Record<(typeof BAND_KEYS)[number], number> = {
 };
 
 export const BENCHMARK_STYLE: Record<BenchmarkSeries['id'], { color: string; type: 'dashed' | 'solid' }> = {
-  us10: { color: INK, type: 'dashed' },
-  us1: { color: INK, type: 'solid' },
-  cn10: { color: ACCENT, type: 'dashed' },
-  cn1: { color: ACCENT, type: 'solid' },
+  us10: { color: BLUE, type: 'dashed' },
+  us1: { color: BLUE, type: 'solid' },
+  cn10: { color: RED, type: 'dashed' },
+  cn1: { color: RED, type: 'solid' },
 };
 
 export function buildFanOption(view: FanViewData): EChartsOption {
@@ -142,13 +144,21 @@ export function buildFanOption(view: FanViewData): EChartsOption {
           }"><span style="color:#9a9fa7">${label}</span><span style="text-align:right">${value}</span></div>`;
         const median = row('Median', formatMoney(seriesData.p50[i]), true);
         if (overlay === 'bench') {
+          const rank = (id: BenchmarkSeries['id']): number =>
+            (id.endsWith('1') ? 0 : 1) + (id.startsWith('cn') ? 2 : 0);
           const benchmarkRows = BENCHMARK_SERIES.map((series, si) => {
             const value = benchmarkValueAt(ages[i])[si];
-            return row(
-              `${series.label} (${series.vintage})`,
-              value === null ? '—' : formatMoney(value),
-            );
-          }).join('');
+            return {
+              series,
+              html: row(
+                `${series.label} (${series.vintage})`,
+                value === null ? '—' : formatMoney(value),
+              ),
+            };
+          })
+            .sort((a, b) => rank(a.series.id) - rank(b.series.id))
+            .map((r) => r.html)
+            .join('');
           return `<div style="min-width:110px"><b>Age ${ages[i]}</b>${median}${benchmarkRows}</div>`;
         }
         if (overlay === 'off') {

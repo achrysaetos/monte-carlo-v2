@@ -100,10 +100,10 @@ describe('buildFanOption benchmark overlay', () => {
 
   it('defines a style per benchmark id', () => {
     expect(BENCHMARK_STYLE).toEqual({
-      us10: { color: '#0e0f13', type: 'dashed' },
-      us1: { color: '#0e0f13', type: 'solid' },
-      cn10: { color: '#5a52e0', type: 'dashed' },
-      cn1: { color: '#5a52e0', type: 'solid' },
+      us10: { color: '#2563eb', type: 'dashed' },
+      us1: { color: '#2563eb', type: 'solid' },
+      cn10: { color: '#dc2626', type: 'dashed' },
+      cn1: { color: '#dc2626', type: 'solid' },
     });
   });
 });
@@ -122,6 +122,15 @@ describe('buildFanOption overlay tooltips', () => {
     expect(html).toContain('$480K'); // U.S. top 10% at age 31 from the CSV
     expect(html).not.toContain('P5');
     expect(html).not.toContain('P95');
+  });
+
+  it('lists the 1% benchmark lines above the 10% lines in the tooltip', () => {
+    const opt = buildFanOption({ ...view, overlay: 'bench' }) as unknown as {
+      tooltip: { formatter: (raw: unknown) => string };
+    };
+    const html = opt.tooltip.formatter([{ dataIndex: 1 }]);
+    expect(html.indexOf('U.S. top 1%')).toBeLessThan(html.indexOf('U.S. top 10%'));
+    expect(html.indexOf('China top 1%')).toBeLessThan(html.indexOf('China top 10%'));
   });
 
   it('shows only the median in off mode', () => {
